@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Erstatningsrett sjeldne svar</title>
+<meta name="description" content="Øv på erstatningsrett: sju spørsmål, 30 sekunder, og flest poeng for sjeldne, riktige svar.">
+<meta name="theme-color" content="#6e1423">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Erstatningsrett">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#141012);--ink:light-dark(#17110f,#f3ece8);
+--wine:#6e1423;--wine2:light-dark(#8a1c2e,#b02c42);--soft:light-dark(#f6eeeb,#251c1f);
+--gold:#ffc93d;--ok:light-dark(#1f7a4a,#3fbf78);--bad:light-dark(#c0262f,#ff6b73);--muted:light-dark(#6b5d59,#b3a5a1);--line:light-dark(#e6d9d5,#3a2e31)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+header{background:var(--wine);color:#fff;padding:max(20px,calc(env(safe-area-inset-top) + 10px)) max(4vw,16px,env(safe-area-inset-right)) 18px max(4vw,16px,env(safe-area-inset-left))}
+.in{max-width:860px;margin:auto}
+header .in{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:0;font-weight:800}
+header p{margin:6px 0 0;opacity:.85;max-width:56ch}
+.stats{display:flex;gap:22px;font-weight:600}
+.stats b{display:block;font-size:28px;line-height:1;font-weight:800}
+.stats span{font-size:13px;opacity:.8}
+main{padding:24px max(4vw,16px,env(safe-area-inset-right)) calc(56px + env(safe-area-inset-bottom)) max(4vw,16px,env(safe-area-inset-left))}
+.dots{display:flex;gap:6px;margin-bottom:14px}
+.dots i{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.dots i.d{background:var(--wine2)}.dots i.n{background:var(--gold)}
+.card{background:var(--wine2);color:#fff;border-radius:14px;padding:clamp(20px,4vw,36px);box-shadow:6px 6px 0 var(--wine)}
+.card small{font-weight:600;opacity:.8;font-size:14px}
+.card h2{font-size:clamp(24px,4.4vw,38px);line-height:1.1;margin:6px 0 20px}
+.bar{height:10px;border-radius:5px;background:rgba(255,255,255,.25);overflow:hidden;margin-bottom:18px}
+.bar div{height:100%;background:var(--gold);width:100%}
+form{display:flex;gap:10px;flex-wrap:wrap}
+input{flex:1 1 220px;font:600 18px -apple-system,system-ui,sans-serif;min-height:52px;padding:0 14px;border-radius:10px;border:0;background:#fff;color:#17110f}
+button{font:700 16px -apple-system,system-ui,sans-serif;min-height:48px;padding:0 20px;border-radius:10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button.p{background:var(--gold);border-color:var(--gold);color:#17110f}
+.card button.p{min-height:52px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#res{margin-top:22px}
+.verdict{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.pts{font-size:48px;font-weight:800;line-height:1}
+.pts.z{color:var(--bad)}.pts.g{color:var(--ok)}
+h3{font-size:18px;margin:18px 0 8px}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+li{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:10px;align-items:center;padding:6px 10px;border-radius:8px;background:var(--soft)}
+li.you{outline:3px solid var(--gold)}
+li .t{position:relative;z-index:1}
+li .w{grid-column:1/-1;height:5px;border-radius:3px;background:var(--line);margin-top:-2px}
+li .w div{height:100%;border-radius:3px;background:var(--wine2)}
+li b{text-align:right;font-size:18px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.start{display:grid;gap:18px}
+.start ol{margin:0;padding-left:1.2em}
+.big{font-size:clamp(56px,12vw,96px);font-weight:800;line-height:1;color:var(--wine2)}
+details{border-top:1px solid var(--line);padding:10px 0}
+summary{cursor:pointer;font-weight:700;min-height:32px}
+.note{font-size:13px;color:var(--muted);margin-top:22px}
+@media(prefers-reduced-motion:reduce){.bar div{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <div><h1>Erstatningsrett: sjeldne svar</h1><p>Sju spørsmål, 30 sekunder, ett svar hver. Jo sjeldnere riktig svar, jo flere poeng.</p></div>
+  <div class="stats"><div><b id="score">0</b><span>poeng</span></div><div><b id="best">–</b><span>rekord</span></div></div>
+</div></header>
+<main><div class="in" id="app"></div></main>
+<script>
+{
+/* Hvert svar: [visningsnavn, poeng (anslått sjeldenhet), alias...]. Alias som starter med = må matche eksakt. */
+const Q=[
+["Nevn et objektivt ansvarsgrunnlag",[
+ ["Arbeidsgiveransvar",10,"arbeidsgiver","prinsipal","2-1"],
+ ["Ulovfestet objektivt ansvar",20,"ulovfestet","risikoansvar"],
+ ["Bilansvar",25,"bilansvar","motorvogn","bil"],
+ ["Produktansvar",30,"produkt"],
+ ["Pasientskadeansvar",45,"pasient"],
+ ["Yrkesskadeansvar",50,"yrkesskade"],
+ ["Foreldreansvar (skl. § 1-2 nr. 1)",60,"foreldre"],
+ ["Forurensningsansvar",70,"forurens"],
+ ["Dyreholderansvar (hundeloven)",75,"hund","dyr"],
+ ["Luftfartsansvar",85,"luftfart","fly"],
+ ["Petroleumsansvar",88,"petroleum","olje"],
+ ["Atomskadeansvar",90,"atom","kjerne"],
+ ["Jernbaneansvar",90,"jernbane","tog"]]],
+["Nevn et vilkår for erstatning",[
+ ["Ansvarsgrunnlag",10,"ansvarsgrunnlag","culpa","skyld","uaktsom"],
+ ["Økonomisk tap",15,"tap","skade"],
+ ["Årsakssammenheng",15,"årsak","kausal","betingelse"],
+ ["Adekvans",35,"adekvan","påregnelig"],
+ ["Vernet interesse (rettsstrid)",80,"vern","rettsstrid"]]],
+["Nevn et moment i aktsomhetsvurderingen",[
+ ["Skadepotensial og fare",20,"fare","skadepotensial","risiko","farlig"],
+ ["Sannsynlighet for skade",25,"sannsynlig"],
+ ["Påregnelighet",30,"påregnelig","forutse","forutsigbar","forutsebar"],
+ ["Handlingsalternativer og tiltak",35,"alternativ","tiltak","forebygg"],
+ ["Lover og sikkerhetsforskrifter",40,"forskrift","lov","regel","norm"],
+ ["Kostnad ved sikringstiltak",45,"kostnad","pris","økonomi"],
+ ["Sedvane og bransjepraksis",50,"sedvan","praksis","bransje"],
+ ["Kunnskap og profesjon",55,"profesjon","ekspert","kunnskap","fagkyndig","faglig"],
+ ["Skadevolders alder",60,"alder","barn"],
+ ["Skadelidtes forhold",65,"skadelidte"],
+ ["Handlingens nytteverdi",70,"nytte"],
+ ["Varsling",75,"varsl","advar"]]],
+["Nevn en tapspost ved personskade",[
+ ["Lidt inntektstap",10,"inntekt","lønn"],
+ ["Utgifter",15,"utgift"],
+ ["Menerstatning",20,"menerst","=men","invalid"],
+ ["Oppreisning",25,"oppreis"],
+ ["Tap i fremtidig erverv",30,"erverv"],
+ ["Behandlingsutgifter",35,"behandling","medisin","lege"],
+ ["Merutgifter",40,"merutgift"],
+ ["Forsørgertap",50,"forsørg"],
+ ["Tap i hjemmet (husarbeid)",70,"hjem","husarbeid"],
+ ["Begravelsesutgifter",75,"begrav"],
+ ["Standardisert erstatning til barn",90,"standardisert","3-2a"]]],
+["Nevn en lov som har regler om erstatning",[
+ ["Skadeserstatningsloven",5,"skadeserstatning","=skl"],
+ ["Bilansvarslova",20,"bilansvar"],
+ ["Produktansvarsloven",25,"produktansvar"],
+ ["Pasientskadeloven",25,"pasient"],
+ ["Yrkesskadeforsikringsloven",35,"yrkesskade"],
+ ["Foreldelsesloven",40,"foreldelse"],
+ ["Forsikringsavtaleloven",50,"forsikringsavtale","=fal"],
+ ["Voldsoffererstatningsloven",55,"voldsoffer"],
+ ["Forurensningsloven",60,"forurens"],
+ ["Hundeloven",65,"hund"],
+ ["Grannelova",75,"granne","nabo"],
+ ["Sjøloven",80,"sjø"],
+ ["Luftfartsloven",80,"luftfart"],
+ ["Personopplysningsloven",80,"personopplys","personvern","gdpr"],
+ ["Likestillings- og diskrimineringsloven",80,"diskriminer","likestill"],
+ ["Petroleumsloven",85,"petroleum"],
+ ["Atomenergiloven",90,"atom"]]],
+["Nevn en grunn til at erstatningen kan falle bort eller settes ned",[
+ ["Medvirkning",10,"medvirk","egenskyld"],
+ ["Lemping",20,"lemp","5-2"],
+ ["Manglende årsakssammenheng",25,"årsak"],
+ ["Foreldelse",30,"foreld"],
+ ["Manglende adekvans",35,"adekvan","påregnelig"],
+ ["Brudd på tapsbegrensningsplikten",40,"tapsbegrens"],
+ ["Samtykke",45,"samtykk"],
+ ["Fradrag for trygd og forsikring",50,"samordn","trygd","forsikring","fradrag"],
+ ["Aksept av risiko",55,"aksept","egenrisiko"],
+ ["Nødverge",60,"nødverge"],
+ ["Nødrett",60,"nødrett"],
+ ["Ansvarsfraskrivelse",70,"fraskriv"]]],
+["Nevn et begrep fra læren om årsakssammenheng",[
+ ["Betingelseslæren",15,"betingelse"],
+ ["Adekvans",15,"adekvan"],
+ ["Påregnelighet",25,"påregnelig"],
+ ["Samvirkende årsaker",35,"samvirk","konkurr"],
+ ["Hypotetisk årsaksforløp",40,"hypotetisk"],
+ ["Uvesentlighetslæren",45,"vesentlig"],
+ ["Fjern og avledet skade",50,"fjern","avledet"],
+ ["Bevisbyrde",50,"bevisbyrde"],
+ ["Overveiende sannsynlighet",55,"overveiende","sannsynlighetsovervekt"],
+ ["Alternative årsaker",60,"alternativ"],
+ ["Tredjemannsskade",65,"tredjemann"],
+ ["Kumulative årsaker",70,"kumulativ"],
+ ["Særlig sårbar skadelidt",80,"eggeskall","sårbar","disposisjon"]]],
+["Nevn en type skade eller tap",[
+ ["Personskade",5,"person"],
+ ["Tingskade",10,"ting","materiell"],
+ ["Ikke-økonomisk skade",35,"ikkeøkonomisk","ideell"],
+ ["Ren formuesskade",40,"formue"],
+ ["Tap av forsørger",45,"forsørg"],
+ ["Psykisk skade",50,"psykisk"],
+ ["Tredjemannstap",55,"tredjemann"],
+ ["Følgeskade",60,"følge"],
+ ["Miljøskade",70,"miljø"],
+ ["Driftstap",70,"drift","avsavn"],
+ ["Brukstap",75,"bruk"]]],
+["Nevn noen som kan bli erstatningsansvarlige etter skadeserstatningsloven",[
+ ["Skadevolderen",5,"skadevolder"],
+ ["Arbeidsgiver",10,"arbeidsgiver"],
+ ["Barn",20,"barn"],
+ ["Foreldre",25,"foreldre"],
+ ["Det offentlige",40,"offentlig","stat","kommune"],
+ ["Arbeidstaker",50,"arbeidstaker","ansatt"],
+ ["Psykisk utviklingshemmede",70,"utviklingshemm","sinnslid","psykisk"],
+ ["Flere skadevoldere solidarisk",75,"solidar","flere"]]],
+["Nevn et moment i vurderingen av ulovfestet objektivt ansvar",[
+ ["Stadig og typisk risiko",25,"stadig","typisk"],
+ ["Ekstraordinær risiko",30,"ekstraordin","uvanlig","særegen"],
+ ["Hvem som står nærmest risikoen",30,"nærhet","nærmest"],
+ ["Kontroll over risikoen",40,"kontroll"],
+ ["Forsikringsmuligheter",45,"forsikr"],
+ ["Fortjeneste av virksomheten",50,"profitt","fortjeneste","nytte","fordel"],
+ ["Rimelighet",55,"rimelig"],
+ ["Prevensjonshensyn",60,"preven","forebygg"],
+ ["Økonomisk bæreevne",65,"bæreevne","økonomisk"],
+ ["Fast innretning eller anlegg",75,"anlegg","innretning"]]]
+];
+const N=7,SEC=30;
+const $=i=>document.getElementById(i),app=$('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const norm=s=>s.toLowerCase().normalize('NFC').replace(/[^a-zæøå0-9§]/g,'');
+let S,tm;
+
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function shuffle(n,seed){let x=seed||Math.floor(Math.random()*1e9);const r=()=>(x=(x*1103515245+12345)%2147483648)/2147483648;
+  const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function match(qi,txt){const t=norm(txt);if(t.length<2)return -1;
+  return Q[qi][1].findIndex(a=>a.slice(2).some(al=>al[0]=='='?t==norm(al.slice(1)):t.includes(norm(al))))}
+function total(){return S.ans.reduce((s,a,i)=>s+(a&&a.m>=0?Q[S.order[i]][1][a.m][1]:0),0)}
+function best(){try{return +localStorage.getItem('esjelden-best')||0}catch(e){return 0}}
+
+function save(){try{localStorage.setItem('esjelden',JSON.stringify(S))}catch(e){}}
+function draw(){
+  clearInterval(tm);
+  $('score').textContent=S?total():0;$('best').textContent=best()||'–';
+  if(!S||S.phase=='start')return drawStart();
+  if(S.phase=='end')return drawEnd();
+  const qi=S.order[S.i],q=Q[qi];
+  const dots=S.order.map((_,i)=>`<i class="${i<S.i||(i==S.i&&S.phase=='res')?'d':i==S.i?'n':''}"></i>`).join('');
+  let h=`<div class="dots">${dots}</div><div class="card"><small>Spørsmål ${S.i+1} av ${N}${S.daily?' · dagens runde':''}</small><h2>${esc(q[0])}</h2>`;
+  if(S.phase=='q'){
+    h+=`<div class="bar"><div id="bar"></div></div><form id="f"><input id="a" autocomplete="off" placeholder="Skriv ett svar" aria-label="Ditt svar"><button class="p">Svar</button></form>`;
+  } else {
+    const a=S.ans[S.i],pts=a.m>=0?q[1][a.m][1]:0;
+    h+=`<div class="verdict"><span class="pts">${a.m>=0?'+'+pts:'0'}</span><span>${a.t?`Du svarte «${esc(a.t)}»`:'Tiden gikk ut'}${a.m>=0?` → <b>${esc(q[1][a.m][0])}</b>`:a.t?' – ikke blant svarene':''}</span></div><button class="p" id="next">${S.i+1<N?'Neste spørsmål':'Se resultatet'}</button>`;
+  }
+  h+='</div>';
+  if(S.phase=='res')h+=`<div id="res"><h3>Alle godtatte svar</h3>${list(qi,S.ans[S.i].m)}</div>`;
+  app.innerHTML=h;
+  if(S.phase=='q'){
+    const inp=$('a');inp.value=S.draft||'';inp.focus();
+    inp.oninput=()=>{S.draft=inp.value;save()};
+    $('f').onsubmit=e=>{e.preventDefault();if(inp.value.trim())answer(inp.value.trim())};
+    const bar=$('bar');
+    const tick=()=>{const left=Math.max(0,S.end-Date.now());bar.style.width=(left/SEC/10)+'%';if(!left)answer(inp.value.trim())};
+    tick();tm=setInterval(tick,100);
+  } else {$('next').onclick=next;$('next').focus()}
+}
+function list(qi,you){
+  return '<ul>'+Q[qi][1].map((a,i)=>[a,i]).sort((x,y)=>y[0][1]-x[0][1]).map(([a,i])=>`<li class="${i==you?'you':''}"><span class="t">${esc(a[0])}</span><b>${a[1]}</b><span class="w"><div style="width:${a[1]}%"></div></span></li>`).join('')+'</ul>';
+}
+function answer(t){
+  clearInterval(tm);
+  S.ans[S.i]={t,m:t?match(S.order[S.i],t):-1};S.phase='res';S.draft='';save();draw();
+}
+function next(){
+  if(S.i+1<N){S.i++;S.phase='q';S.end=Date.now()+SEC*1000}
+  else{S.phase='end';const t=total();try{if(t>best())localStorage.setItem('esjelden-best',t)}catch(e){}
+    if(S.daily)try{localStorage.setItem('esjelden-day',S.daily)}catch(e){}}
+  save();draw();
+}
+function begin(daily){
+  const seed=daily?[...daily].reduce((h,c)=>(h*31+c.charCodeAt(0))%2147483647,7):0;
+  S={phase:'q',daily,order:shuffle(Q.length,seed).slice(0,N),i:0,ans:[],end:Date.now()+SEC*1000,draft:''};save();draw();
+}
+function drawStart(){
+  let done='';try{done=localStorage.getItem('esjelden-day')}catch(e){}
+  app.innerHTML=`<div class="start"><div class="card"><small>Slik spiller du</small><h2>Finn de sjeldne, riktige svarene</h2>
+  <ol><li style="display:list-item;background:none;padding:2px 0">Du får ${N} spørsmål fra erstatningsretten.</li><li style="display:list-item;background:none;padding:2px 0">Du har ${SEC} sekunder og ett svar per spørsmål.</li><li style="display:list-item;background:none;padding:2px 0">Vanlige svar gir få poeng. Sjeldne, men riktige svar gir mange.</li></ol>
+  <div class="row"><button class="p" id="day">${done==today()?'Spill dagens runde igjen':'Spill dagens runde'}</button><button id="rnd" style="background:transparent;color:#fff;border-color:#fff">Tilfeldig runde</button></div></div>
+  <p class="note">Poengene er anslått sjeldenhet (1–100), satt ut fra hvor ofte begrepene typisk nevnes i undervisning og litteratur, ikke fra andre spilleres svar. Svar godtas med vanlige skrivemåter og forkortelser.</p></div>`;
+  $('day').onclick=()=>begin(today());$('rnd').onclick=()=>begin('');
+}
+function drawEnd(){
+  const t=total(),max=S.order.reduce((s,qi)=>s+Math.max(...Q[qi][1].map(a=>a[1])),0);
+  app.innerHTML=`<div class="card"><small>${S.daily?'Dagens runde':'Tilfeldig runde'} ferdig</small><h2>Du fikk ${t} av ${max} mulige poeng</h2>
+  <div class="row"><button class="p" id="again">Ny tilfeldig runde</button><button id="home" style="background:transparent;color:#fff;border-color:#fff">Til start</button><button id="copy" style="background:transparent;color:#fff;border-color:#fff">Kopier resultat</button></div></div>
+  <div id="res">${S.order.map((qi,i)=>{const a=S.ans[i]||{m:-1},p=a.m>=0?Q[qi][1][a.m][1]:0;
+    return `<details><summary>${esc(Q[qi][0])}: ${a.t?esc(a.t):'(ingen)'} · <b>${p}</b></summary>${list(qi,a.m)}</details>`}).join('')}</div>`;
+  $('again').onclick=()=>begin('');$('home').onclick=()=>{S=null;save();draw()};
+  $('copy').onclick=async e=>{const txt=`Erstatningsrett: sjeldne svar ${S.daily||''}\n${S.ans.map((a,i)=>a&&a.m>=0?Q[S.order[i]][1][a.m][1]:0).join(' · ')}\nTotalt ${t} poeng`;
+    try{await navigator.clipboard.writeText(txt);e.target.textContent='Kopiert!'}catch(_){e.target.textContent='Kunne ikke kopiere'}};
+}
+function start(d){
+  if(!d?.phase){try{d=JSON.parse(localStorage.getItem('esjelden'))}catch(e){}}
+  S=d?.phase?d:null;
+  if(S?.phase=='q'&&Date.now()>S.end){S.ans[S.i]={t:S.draft||'',m:S.draft?match(S.order[S.i],S.draft):-1};S.phase='res'}
+  draw();
+}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body>
+</html>
