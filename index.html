@@ -100,7 +100,33 @@ summary{cursor:pointer;font-weight:700;min-height:32px}
 .nick{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .nick input{flex:1 1 180px;min-height:48px}
 .empty{color:var(--muted);margin:0}
-@media(prefers-reduced-motion:reduce){.bar div{transition:none!important}.shake,.erst{animation:none}}
+/* steinen i hodet */
+.bonk{position:fixed;left:50%;bottom:0;width:200px;height:250px;margin-left:-100px;z-index:12;pointer-events:none}
+.bonk svg{position:absolute;overflow:visible}
+.bonk .man{left:10px;bottom:0;width:180px;height:240px}
+.bonk .rock{left:62px;top:0;width:64px;height:52px}
+.bonk .bub{position:absolute;left:150px;top:6px;width:max-content;max-width:min(52vw,240px);background:#fff;color:#17110f;font-weight:900;font-size:17px;line-height:1.15;padding:9px 13px;border:3px solid #17110f;border-radius:14px;box-shadow:4px 4px 0 #17110f;opacity:0}
+.bonk .bub:before{content:"";position:absolute;left:-14px;bottom:10px;border:8px solid transparent;border-right:10px solid #17110f}
+.bonk .x,.bonk .bump,.bonk .pow{opacity:0}
+@media(max-width:520px){.bonk{left:auto;right:0;margin:0;width:170px;transform:scale(.82);transform-origin:bottom right}.bonk .bub{left:auto;right:150px;}.bonk .bub:before{left:auto;right:-14px;border-right:8px solid transparent;border-left:10px solid #17110f}}
+.qtag{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:99px;background:var(--gold);color:#17110f;font-weight:800;font-size:12px;letter-spacing:.02em;vertical-align:1px}
+/* startsiden */
+.hero{width:100%;height:auto;display:block;margin:0 0 6px}
+.hero .gavel{transform-box:fill-box;transform-origin:85% 85%;animation:gavel 3.2s ease-in-out infinite}
+.hero .bang{opacity:0;animation:bang 3.2s ease-out infinite}
+.hero .scale{transform-box:fill-box;transform-origin:50% 0;animation:sway 4s ease-in-out infinite}
+.hero .float{animation:float 3.6s ease-in-out infinite}
+.hero .float.b{animation-delay:-1.8s}
+.hero .page{transform-box:fill-box;transform-origin:0 50%;animation:page 5s ease-in-out infinite}
+.hero .bk{cursor:default}
+@keyframes gavel{0%,62%,100%{transform:rotate(0)}70%{transform:rotate(-38deg)}76%{transform:rotate(8deg)}82%{transform:rotate(0)}}
+@keyframes bang{0%,74%{opacity:0;transform:scale(.6)}77%{opacity:1;transform:scale(1)}90%,100%{opacity:0;transform:scale(1.3)}}
+@keyframes sway{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes page{0%,40%,100%{transform:scaleX(1)}50%{transform:scaleX(-1)}}
+.endjudge{float:right;width:84px;height:100px;margin:-6px 0 8px 12px}
+.endjudge .gavel{transform-box:fill-box;transform-origin:20% 90%;animation:gavel 1.6s ease-in-out 3}
+@media(prefers-reduced-motion:reduce){.bar div{transition:none!important}.shake,.erst{animation:none}.hero *,.endjudge *{animation:none!important}}
 </style>
 </head>
 <body>
@@ -353,7 +379,129 @@ const Q=[
  ['Skadens art',60,'art','type'],
  ['Skadelidtes egen handling',85,'skadelidte','egenhandling'],
  ['Tredjemanns handling',85,'tredjemann'],
- ['Ny selvstendig årsak',85,'nyårsak','selvstendig','mellomkommende']]}
+ ['Ny selvstendig årsak',85,'nyårsak','selvstendig','mellomkommende']]},
+/* Domsspørsmål: navn og henvisninger er hentet fra forelesningslysark i erstatningsrett (UiO, Hagland og Hjelmeng). */
+{id:'d_arsak',dom:1,q:'Nevn en høyesterettsdom om årsakssammenheng (navn eller henvisning)',a:[
+ ['P-pilledom II (Rt. 1992 s. 64)',10,'ppille','pilledom','1992s64'],
+ ['Nakkesleng I (Rt. 1998 s. 1565)',30,'nakkesleng','whiplash','19981565'],
+ ['Dispril (Rt. 2000 s. 915)',60,'dispril','2000s915'],
+ ['Psykoinvaliditet/Nilsen (Rt. 2001 s. 320)',60,'psykoinvalid','nilsen','2001s320'],
+ ['HIV-smitte (Rt. 1990 s. 768)',85,'hiv','1990s768'],
+ ['Vestfos (Rt. 1931 s. 1096)',85,'vestfos','19311096'],
+ ['Begrenset ervervsufør (Rt. 1999 s. 1473)',85,'ervervsufør','19991473'],
+ ['Nabobråk (Rt. 2014 s. 1134)',85,'nabobråk','20141134'],
+ ['Bagatellmessig påkjørsel (Rt. 2000 s. 418)',100,'bagatell','2000s418'],
+ ['Eystein (Rt. 1939 s. 736)',100,'eystein','1939s736'],
+ ['Atypisk smerteforløp (HR-2018-557-A)',100,'smerteforløp','2018557']]},
+{id:'d_adekvans',dom:1,q:'Nevn en høyesterettsdom om adekvans (navn eller henvisning)',a:[
+ ['Schizofreni (Rt. 2007 s. 172)',10,'schizofren','2007s172'],
+ ['Flymanøver (Rt. 1973 s. 1268)',30,'flymanøver','19731268'],
+ ['Lillestrøm (Rt. 2006 s. 690)',60,'lillestrøm','2006s690'],
+ ['KILE (Rt. 2005 s. 65)',60,'kile','2005s65'],
+ ['Skjerping bro (Rt. 1996 s. 1473)',85,'skjerping','19961473'],
+ ['Lier (Rt. 1967 s. 697)',85,'=lier','=lierdommen','1967s697'],
+ ['Metningsdykker (Rt. 2003 s. 338)',85,'metningsdykk','2003s338'],
+ ['Pseudoanfall (Rt. 2007 s. 158)',85,'pseudoanfall','2007s158'],
+ ['Nakkesleng II (Rt. 2010 s. 1547)',100,'nakkesleng','nakkeslang','20101547'],
+ ['Agurk (Rt. 2004 s. 675)',100,'agurk','2004s675'],
+ ['Upåregnelig skadeutvikling (Rt. 1997 s. 1)',100,'skadeutvikling','=rt1997s1','=1997s1']]},
+{id:'d_psykisk',dom:1,q:'Nevn en dom om psykisk skade hos pårørende eller sjokkskade',a:[
+ ['Bergsagel (Rt. 1960 s. 357)',10,'bergsagel','bersagel','1960s357'],
+ ['Hauketo (Rt. 1985 s. 1011)',30,'hauketo','19851011'],
+ ['Sola (Rt. 1966 s. 163)',60,'=sola','=soladommen','1966s163'],
+ ['Psykisk skade hos tredjepart (HR-2018-2080-A)',60,'20182080']]},
+{id:'d_formuestap',dom:1,q:'Nevn en dom om ren formuesskade eller tredjemannstap',a:[
+ ['KILE (Rt. 2005 s. 65)',10,'kile','2005s65'],
+ ['Lillestrøm (Rt. 2006 s. 690)',30,'lillestrøm','2006s690'],
+ ['Skjerping bro (Rt. 1996 s. 1473)',30,'skjerping','19961473'],
+ ['Flymanøver (Rt. 1973 s. 1268)',60,'flymanøver','19731268'],
+ ['Kabeldommen (Rt. 1955 s. 852)',60,'kabel','1955s852'],
+ ['Lørenfallet borettslag (Rt. 2015 s. 276)',85,'lørenfall','2015s276'],
+ ['Hanekleiv (Rt. 2010 s. 24)',85,'hanekleiv','2010s24'],
+ ['Villedende takst (Rt. 2008 s. 1078)',100,'takst','20081078']]},
+{id:'d_culpa',dom:1,q:'Nevn en dom om culpanormen (aktsomhetsvurderingen)',a:[
+ ['Trampett (Rt. 1997 s. 1081)',10,'trampet','19971081'],
+ ['Damdommen/gårdsdam (Rt. 2002 s. 1283)',30,'damdom','gårdsdam','=dam','20021283'],
+ ['Stryn skiheiser/alpinbakke I (Rt. 2000 s. 1991)',60,'stryn','alpinbakke','20001991'],
+ ['Slengtau (Rt. 2008 s. 184)',60,'slengtau','2008s184'],
+ ['Lørenfallet borettslag (Rt. 2015 s. 276)',60,'lørenfall','2015s276'],
+ ['Hanekleiv (Rt. 2010 s. 24)',85,'hanekleiv','2010s24'],
+ ['Smiedommen (Rt. 1947 s. 723)',85,'smie','1947s723'],
+ ['Parafinbøtte (Rt. 1956 s. 696)',85,'parafin','1956s696'],
+ ['Budrunde (HR-2018-1234-A)',85,'budrunde','20181234'],
+ ['Hårfønerdommen (HR-2017-1977-A)',85,'hårføner','20171977'],
+ ['Syklist (Rt. 2003 s. 433)',100,'syklist','2003s433'],
+ ['Dresindommen (Rt. 1957 s. 590)',100,'dresin','1957s590']]},
+{id:'d_objektivt',dom:1,q:'Nevn en dom om ulovfestet objektivt ansvar',a:[
+ ['Vannledningsdommen (Rt. 1905 s. 715)',10,'vannledning','1905s715'],
+ ['Røykedommen/Lunddommen (Rt. 2003 s. 1546)',30,'røyk','=lund','lunddom','20031546'],
+ ['Lysakerdommen (Rt. 1875 s. 330)',30,'lysaker','1875s330'],
+ ['Knallperledommene (Rt. 1909 s. 851 og Rt. 1917 s. 202)',60,'knallperle','1909s851','1917s202'],
+ ['Florisdommen/svingdør (Rt. 1966 s. 1532)',60,'floris','svingdør','19661532'],
+ ['Kloakknett (Rt. 2014 s. 656)',60,'kloakk','2014s656'],
+ ['Holmenkollbanen (Rt. 1931 s. 513)',85,'holmenkoll','1931s513'],
+ ['Tuberkulosesmitte (Rt. 1960 s. 429)',85,'tuberkul','1960s429'],
+ ['Granatdommen (Rt. 1983 s. 758)',85,'granat','1983s758'],
+ ['Gol Bygg (Rt. 1983 s. 1052)',100,'golbygg','19831052'],
+ ['Reinsdyrdommen (Rt. 1986 s. 1019)',100,'reinsdyr','19861019']]},
+{id:'d_arbeidsgiver',dom:1,q:'Nevn en dom om arbeidsgiveransvaret etter skl. § 2-1',a:[
+ ['Partner (Rt. 2015 s. 475)',10,'partner','2015s475'],
+ ['Vekter (Rt. 2007 s. 1665)',30,'vekter','20071665'],
+ ['Hjemmehjelp (Rt. 2008 s. 755)',60,'hjemmehjelp','2008s755'],
+ ['Leasing-salg (Rt. 2012 s. 1420)',60,'leasing','20121420'],
+ ['Avlaster (Rt. 2013 s. 354)',60,'avlaster','2013s354'],
+ ['Testikkelkreft (Rt. 1996 s. 1384)',60,'testikkel','19961384'],
+ ['Alkejakt (Rt. 1972 s. 815)',85,'alkejakt','1972s815'],
+ ['Private råd (Rt. 1962 s. 89)',85,'privateråd','1962s89'],
+ ['Assistent/Uloba (HR-2017-2292-A)',85,'assistent','uloba','20172292'],
+ ['DNB (Rt. 2000 s. 211)',85,'dnb','2000s211'],
+ ['Skolemobbing/Kristiansand kommune (Rt. 2012 s. 146)',85,'skolemobb','kristiansand','2012s146'],
+ ['Vaktmester (Rt. 1996 s. 285)',100,'vaktmester','1996s285'],
+ ['Mobbedom II (Rt. 1997 s. 786)',100,'mobbedom','1997s786'],
+ ['Rengjøringsbyrå (Rt. 1982 s. 1349)',100,'rengjøring','19821349'],
+ ['Læregutt (Rt. 1959 s. 849)',100,'læregutt','1959s849']]},
+{id:'d_offentlig',dom:1,q:'Nevn en dom om det offentliges erstatningsansvar',a:[
+ ['Nordsjødykker (Rt. 2009 s. 1237)',10,'nordsjø','20091237'],
+ ['Tiranna (Rt. 1970 s. 1154)',30,'tiranna','19701154'],
+ ['Furunkulose (Rt. 1992 s. 453)',30,'furunkulose','1992s453'],
+ ['62 grader Nord (HR-2019-2396-A)',60,'62grader','gradernord','20192396'],
+ ['Vangen (Rt. 2010 s. 291)',60,'vangen','2010s291'],
+ ['Finanger II (Rt. 2005 s. 1365)',60,'finanger','20051365'],
+ ['Spanor (Rt. 1991 s. 954)',85,'spanor','1991s954'],
+ ['Jordmor (Rt. 2005 s. 1050)',85,'jordmor','20051050'],
+ ['Pionérdykker (Rt. 2006 s. 1519)',85,'pionér','pioner','20061519'],
+ ['Knærten (Rt. 2002 s. 654)',85,'knærten','2002s654'],
+ ['Trampett (Rt. 1997 s. 1081)',85,'trampet','19971081'],
+ ['Asfaltkant (Rt. 2000 s. 253)',100,'asfalt','2000s253'],
+ ['Reitgjerdet (Rt. 1987 s. 1495)',100,'reitgjerdet','19871495'],
+ ['Besøksforbud (Rt. 2013 s. 588)',100,'besøksforbud','2013s588'],
+ ['Ulmebrann (Rt. 2011 s. 991)',100,'ulmebrann','2011s991']]},
+{id:'d_skadelidte',dom:1,q:'Nevn en dom om aksept av risiko, medvirkning eller tapsbegrensning',a:[
+ ['Rideulykke/ridehest (HR-2018-403-A)',10,'ride','2018403'],
+ ['Politibil (Rt. 2006 s. 1099)',30,'politibil','20061099'],
+ ['Alpinbakke I (Rt. 2000 s. 1991)',60,'alpinbakkei','=alpinbakke1','20001991'],
+ ['Alpinbakke II (Rt. 2001 s. 1221)',60,'alpinbakkeii','alpinbakke2','20011221'],
+ ['Oksen på Stanghelle (Rt. 1966 s. 1485)',60,'oksen','stanghelle','19661485'],
+ ['Togklatrer (Rt. 2015 s. 606)',60,'togklatr','2015s606'],
+ ['Skalle (Rt. 1997 s. 883)',85,'skalle','1997s883'],
+ ['Ferielandsby (Rt. 1965 s. 1061)',85,'ferielandsby','19651061'],
+ ['Selmer (Rt. 2001 s. 1646)',85,'selmer','20011646'],
+ ['Leiebil (Rt. 1992 s. 1469)',85,'leiebil','19921469'],
+ ['Rødt lys (HR-2016-1464-A)',85,'rødtlys','20161464'],
+ ['Rabattavtale (Rt. 2015 s. 989)',100,'rabatt','2015s989'],
+ ['Gulvluke (Rt. 1991 s. 1303)',100,'gulvluke','19911303'],
+ ['Acetylen (Rt. 1964 s. 474)',100,'acetylen','1964s474'],
+ ['Tannmaterialer/tannstoff (Rt. 2004 s. 122)',100,'tannmateria','tannstoff','2004s122']]},
+{id:'d_lemping',dom:1,q:'Nevn en dom om lemping etter skl. § 5-2',a:[
+ ['Bandidos (Rt. 2005 s. 901)',10,'bandidos','2005s901'],
+ ['NOKAS-vekter (Rt. 2008 s. 1354)',30,'nokas','20081354'],
+ ['Skalle (Rt. 1997 s. 883)',30,'skalle','1997s883'],
+ ['Brannstifter (Rt. 2004 s. 165)',60,'brannstift','2004s165'],
+ ['Multiconsult (Rt. 2004 s. 1887)',60,'multiconsult','20041887'],
+ ['Furutrær (Rt. 2015 s. 216)',85,'furutr','2015s216'],
+ ['Psykolog (Rt. 2003 s. 1358)',85,'psykolog','20031358'],
+ ['Furunkulose (Rt. 1992 s. 453)',85,'furunkulose','1992s453'],
+ ['Kloakknett (Rt. 2014 s. 656)',85,'kloakk','2014s656']]}
 ];
 
 const $=i=>document.getElementById(i),app=$('app');
@@ -455,6 +603,83 @@ function celebrate(pts){
     b.innerHTML='One in a erstatillion!<small>Nesten ingen andre fant dette svaret</small>';document.body.appendChild(b);setTimeout(()=>b.remove(),3000)}
 }
 
+/* --- feil svar: Peder Ås får en stein i hodet --- */
+const OUCH=['Au! Hvem har ansvaret?','Det var ikke påregnelig!','Jeg krever oppreisning!','Ulovfestet objektivt ansvar for stein?!','Medvirkning? Jeg sto helt stille!','Fjern og avledet, kanskje?','Ren personskade, dette.','Klar årsakssammenheng!','Au! Betingelseslæren slo til.','Jeg skal ha full erstatning!'];
+const MAN=`<svg class="man" viewBox="0 0 180 240" aria-hidden="true">
+ <g class="body">
+  <path d="M78 198 L68 236 M102 198 L112 236" stroke="#17110f" stroke-width="9" stroke-linecap="round"/>
+  <path d="M60 238 h18 M104 238 h18" stroke="#17110f" stroke-width="7" stroke-linecap="round"/>
+  <rect x="58" y="118" width="64" height="86" rx="16" fill="#1f3a68"/>
+  <path d="M82 120 L90 134 L98 120 Z" fill="#fff"/><path d="M88 132 L86 168 L90 174 L94 168 L92 132 Z" fill="#ffc93d"/>
+  <path d="M62 132 L40 170" stroke="#1f3a68" stroke-width="13" stroke-linecap="round"/><circle cx="39" cy="172" r="7" fill="#f1c7a5"/>
+  <path d="M118 132 L132 166" stroke="#1f3a68" stroke-width="13" stroke-linecap="round"/>
+  <g transform="rotate(-12 140 172)"><rect x="124" y="150" width="34" height="44" rx="4" fill="#6e1423"/><rect x="124" y="150" width="7" height="44" rx="3" fill="rgba(0,0,0,.3)"/><text x="144" y="178" font-size="20" font-weight="900" text-anchor="middle" fill="#ffc93d" font-family="-apple-system,system-ui,sans-serif">§</text></g>
+  <circle cx="133" cy="168" r="7" fill="#f1c7a5"/>
+  <g class="head">
+   <circle cx="90" cy="88" r="30" fill="#f1c7a5"/>
+   <path d="M60 84 Q60 56 90 57 Q120 56 120 84 Q112 70 90 70 Q68 70 60 84 Z" fill="#5a3a22"/>
+   <circle class="bump" cx="95" cy="58" r="11" fill="#ef8b8b" stroke="#c45a5a" stroke-width="2"/>
+   <g class="eyes"><circle cx="80" cy="88" r="3.4" fill="#17110f"/><circle cx="100" cy="88" r="3.4" fill="#17110f"/><path d="M80 101 Q90 107 100 101" stroke="#17110f" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+   <g class="x" stroke="#17110f" stroke-width="3.4" stroke-linecap="round"><path d="M75 83 l10 10 M85 83 l-10 10 M95 83 l10 10 M105 83 l-10 10"/><ellipse cx="90" cy="104" rx="6" ry="7" fill="#17110f"/></g>
+  </g>
+ </g>
+ <g class="pow"><path d="M50 52 l5 -10 l3 11 l10 -3 l-8 8 l8 7 l-11 -2 l-2 10 l-4 -10 l-10 3 l8 -8 z" fill="#ffc93d" stroke="#17110f" stroke-width="2"/><path d="M128 50 l4 -9 l2 9 l9 -2 l-7 7 l7 6 l-9 -1 l-2 9 l-3 -9 l-9 2 l7 -7 z" fill="#ffc93d" stroke="#17110f" stroke-width="2"/><path d="M112 30 l3 -7 l2 7 l7 -1 l-5 5 l5 5 l-7 -1 l-2 7 l-2 -7 l-7 1 l5 -5 z" fill="#fff" stroke="#17110f" stroke-width="2"/></g>
+</svg>`;
+const ROCK=`<svg class="rock" viewBox="0 0 64 52" aria-hidden="true"><path d="M8 20 L20 6 L42 3 L58 14 L62 32 L50 48 L24 50 L6 40 Z" fill="#8f8a84" stroke="#4f4b47" stroke-width="3" stroke-linejoin="round"/><path d="M20 18 L30 26 L26 36 M42 12 L46 24 L56 28" stroke="#5f5a55" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M14 22 L22 12" stroke="#bdb8b1" stroke-width="3" stroke-linecap="round"/></svg>`;
+function bonk(){
+  document.querySelectorAll('.bonk').forEach(b=>b.remove());
+  const st=document.createElement('div');st.className='bonk';st.setAttribute('aria-hidden','true');
+  st.innerHTML=MAN+ROCK+`<div class="bub">${esc(OUCH[Math.floor(Math.random()*OUCH.length)])}</div>`;
+  document.body.appendChild(st);
+  const q=s=>st.querySelector(s),man=q('.man'),body=q('.body'),rock=q('.rock'),bub=q('.bub');
+  const hit=()=>{q('.eyes').style.opacity=0;q('.x').style.opacity=1;q('.bump').style.opacity=1;q('.pow').style.opacity=1};
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){hit();rock.style.display='none';bub.style.opacity=1;setTimeout(()=>st.remove(),2200);return}
+  const H=innerHeight,T=520,F=420;  // T: mannen kommer inn, F: steinen faller
+  man.animate([{transform:'translateY(110%)'},{transform:'translateY(0)'}],{duration:T*.55,easing:'cubic-bezier(.3,1.4,.6,1)',fill:'both'});
+  rock.animate([{transform:`translateY(${-H}px) rotate(0)`},{transform:'translateY(0) rotate(160deg)'}],{duration:F,delay:T,easing:'cubic-bezier(.55,0,1,.45)',fill:'both'});
+  setTimeout(()=>{
+    hit();body.style.transformOrigin='90px 238px';
+    body.animate([{transform:'scale(1,1)'},{transform:'scale(1.12,.84)'},{transform:'scale(.95,1.06)'},{transform:'scale(1,1)'}],{duration:420,easing:'ease-out'});
+    q('.bump').animate([{transform:'scale(0)'},{transform:'scale(1.3)'},{transform:'scale(1)'}],{duration:350,fill:'both'});
+    q('.bump').style.transformOrigin='95px 66px';q('.bump').style.transformBox='view-box';
+    q('.pow').animate([{transform:'rotate(0) scale(.4)',opacity:0},{transform:'rotate(25deg) scale(1.1)',opacity:1},{transform:'rotate(60deg) scale(1)',opacity:1}],{duration:700,fill:'both'});
+    rock.animate([{transform:'translateY(0) rotate(160deg)'},{transform:'translate(70px,-70px) rotate(260deg)',easing:'cubic-bezier(.55,0,1,.45)'},{transform:`translate(150px,${260}px) rotate(420deg)`}],{duration:900,fill:'both'});
+    bub.animate([{opacity:0,transform:'scale(.5)'},{opacity:1,transform:'scale(1.08)'},{opacity:1,transform:'scale(1)'}],{duration:300,fill:'both'});  },T+F);
+  setTimeout(()=>{st.animate([{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(40px)'}],{duration:450,fill:'both'}).onfinish=()=>st.remove()},T+F+2100);
+}
+const HERO=`<svg class="hero" viewBox="0 0 660 210" role="img" aria-label="Bokhylle med erstatningsrettsbøker, en dommer med klubbe og en rettferdighetsvekt">
+ <rect x="0" y="196" width="660" height="14" rx="4" fill="#6e1423"/>
+ <rect x="18" y="182" width="296" height="12" rx="3" fill="#8a5a2b"/>
+ ${[['#6e1423','ERSTATNINGSRETT',30,150],['#1f3a68','SKADEBOT',22,128],['#0d6e8a','SKL. 1969',24,140],['#ffc93d','CULPA',18,112],['#3d2b52','ADEKVANS',22,134],['#6e1423','RT. 1992 S. 64',22,146],['#1f3a68','LEMPING § 5-2',20,124],['#0d6e8a','PRODUKTANSVAR',24,152]].map(([c,t,w,h],i,arr)=>{
+   const x=26+arr.slice(0,i).reduce((s,b)=>s+b[2]+5,0),y=182-h,dark=c=='#ffc93d';
+   return `<g class="bk"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${c}"/><rect x="${x}" y="${y+10}" width="${w}" height="3" fill="${dark?'#6e1423':'#ffc93d'}" opacity=".9"/><rect x="${x}" y="${y+h-14}" width="${w}" height="3" fill="${dark?'#6e1423':'#ffc93d'}" opacity=".9"/><text transform="translate(${x+w/2+4} ${y+h-20}) rotate(-90)" font-size="${w>21?11:9}" font-weight="800" fill="${dark?'#6e1423':'#fff'}" font-family="-apple-system,system-ui,sans-serif" letter-spacing=".5">${t}</text></g>`}).join('')}
+ <g transform="rotate(-14 290 182)"><rect x="276" y="60" width="24" height="122" rx="3" fill="#1f3a68"/><text transform="translate(292 168) rotate(-90)" font-size="10" font-weight="800" fill="#fff" font-family="-apple-system,system-ui,sans-serif">VERNET INTERESSE</text></g>
+ <g transform="translate(322 136)"><path d="M6 40 L14 16 L34 10 L50 22 L52 46 L30 60 L8 56 Z" fill="#8f8a84" stroke="#4f4b47" stroke-width="3" stroke-linejoin="round"/><path d="M20 26 L28 34 M38 20 L42 32" stroke="#5f5a55" stroke-width="2.5" stroke-linecap="round"/>
+  <rect x="20" y="-34" width="4" height="40" fill="#4f4b47"/><path d="M22 -58 L46 -18 L-2 -18 Z" fill="#ffc93d" stroke="#17110f" stroke-width="3" stroke-linejoin="round"/><text x="22" y="-24" font-size="22" font-weight="900" text-anchor="middle" fill="#17110f" font-family="-apple-system,system-ui,sans-serif">!</text></g>
+ <g transform="translate(384 18)">
+  <path d="M70 0 L70 120" stroke="#8a5a2b" stroke-width="6" stroke-linecap="round"/><path d="M48 124 H92" stroke="#8a5a2b" stroke-width="8" stroke-linecap="round"/>
+  <g class="scale"><path d="M20 14 H120" stroke="#8a5a2b" stroke-width="6" stroke-linecap="round"/>
+   <path d="M20 14 L4 56 M20 14 L36 56 M120 14 L104 56 M120 14 L136 56" stroke="#8a5a2b" stroke-width="2"/>
+   <path d="M0 56 Q20 74 40 56 Z" fill="#ffc93d" stroke="#8a5a2b" stroke-width="2"/><path d="M100 56 Q120 74 140 56 Z" fill="#ffc93d" stroke="#8a5a2b" stroke-width="2"/>
+   <text x="20" y="52" font-size="18" font-weight="900" text-anchor="middle" fill="#6e1423" font-family="-apple-system,system-ui,sans-serif">§</text><circle cx="120" cy="49" r="6" fill="#0d6e8a"/></g>
+  <circle cx="70" cy="6" r="7" fill="#ffc93d"/>
+ </g>
+ <g transform="translate(512 64)">
+  <rect x="-24" y="92" width="150" height="50" rx="6" fill="#8a5a2b"/><rect x="-24" y="92" width="150" height="10" rx="4" fill="#a8743d"/>
+  <path d="M18 96 L28 40 Q50 30 72 40 L82 96 Z" fill="#17110f"/><path d="M40 38 L50 54 L60 38 Z" fill="#fff"/>
+  <circle cx="50" cy="20" r="19" fill="#f1c7a5"/><path d="M31 20 Q31 -2 50 -1 Q69 -2 69 20 Q63 8 50 8 Q37 8 31 20 Z" fill="#dcd6cc"/>
+  <circle cx="43" cy="21" r="2.6" fill="#17110f"/><circle cx="57" cy="21" r="2.6" fill="#17110f"/><path d="M43 30 Q50 34 57 30" stroke="#17110f" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+  <path d="M74 52 L98 70" stroke="#17110f" stroke-width="11" stroke-linecap="round"/>
+  <g class="gavel"><path d="M96 70 L118 46" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/><rect x="104" y="28" width="30" height="15" rx="3" fill="#8a5a2b" transform="rotate(42 119 35)"/></g>
+  <rect x="100" y="86" width="26" height="7" rx="2" fill="#5a3a22"/>
+  <g class="bang"><path d="M128 74 l10 -6 M132 86 l12 0 M128 98 l10 6" stroke="#ffc93d" stroke-width="4" stroke-linecap="round"/></g>
+  <text x="52" y="125" font-size="13" font-weight="900" text-anchor="middle" fill="#ffc93d" font-family="-apple-system,system-ui,sans-serif" letter-spacing="1">HØYESTERETT</text>
+ </g>
+ <text class="float" x="338" y="44" font-size="34" font-weight="900" fill="#ffc93d" stroke="#6e1423" stroke-width="3" paint-order="stroke" font-family="-apple-system,system-ui,sans-serif">§</text>
+ <text class="float b" x="632" y="52" font-size="26" font-weight="900" fill="#ffc93d" stroke="#6e1423" stroke-width="3" paint-order="stroke" font-family="-apple-system,system-ui,sans-serif">§</text>
+</svg>`;
+const ENDJUDGE=`<svg class="endjudge" viewBox="0 0 120 140" aria-hidden="true"><path d="M20 140 L32 66 Q56 54 80 66 L92 140 Z" fill="#17110f"/><path d="M46 64 L56 80 L66 64 Z" fill="#fff"/><circle cx="56" cy="44" r="21" fill="#f1c7a5"/><path d="M35 44 Q35 20 56 21 Q77 20 77 44 Q71 31 56 31 Q41 31 35 44 Z" fill="#dcd6cc"/><circle cx="49" cy="45" r="2.8" fill="#17110f"/><circle cx="63" cy="45" r="2.8" fill="#17110f"/><path d="M49 54 Q56 59 63 54" stroke="#17110f" stroke-width="2.8" fill="none" stroke-linecap="round"/><path d="M80 80 L100 64" stroke="#17110f" stroke-width="11" stroke-linecap="round"/><g class="gavel"><path d="M98 66 L114 44" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/><rect x="100" y="26" width="26" height="14" rx="3" fill="#8a5a2b" transform="rotate(36 113 33)"/></g></svg>`;
+
 /* --- visning --- */
 function list(qi,r){
   const q=Q[qi],{s,total:tot}=qstat(q),live=tot>=MIN_DATA;
@@ -470,7 +695,7 @@ function draw(){
   const qi=S.order[S.i],q=Q[qi];
   const dots=S.order.map((_,i)=>`<i class="${i<S.i||(i==S.i&&S.phase=='res')?'d':i==S.i?'n':''}"></i>`).join('');
   const a=S.phase=='res'?S.ans[S.i]:null;
-  let h=`<div class="dots">${dots}</div><div class="card${a?(a.ok?' right':' wrong'):''}"><small>Spørsmål ${S.i+1} av ${N}${S.daily?' · dagens runde':''}</small><h2>${esc(q.q)}</h2>`;
+  let h=`<div class="dots">${dots}</div><div class="card${a?(a.ok?' right':' wrong'):''}"><small>Spørsmål ${S.i+1} av ${N}${S.daily?' · dagens runde':''}${q.dom?'<span class="qtag">⚖ Domsspørsmål</span>':''}</small><h2>${esc(q.q)}</h2>`;
   if(!a){
     h+=`<div class="bar"><div id="bar"></div></div><form id="f"><input id="a" maxlength="40" autocomplete="off" autocapitalize="off" placeholder="Skriv ett svar" aria-label="Ditt svar"><button class="p">Svar</button></form>`;
   } else {
@@ -502,7 +727,7 @@ function answer(t){
   if(t&&r.key)send(Q[qi].id,r.key,t);
   draw();
   if(r.ok)celebrate(r.pts);
-  else{app.querySelector('.card').classList.add('shake');try{navigator.vibrate?.(200)}catch(e){}}
+  else{app.querySelector('.card').classList.add('shake');bonk();try{navigator.vibrate?.(200)}catch(e){}}
 }
 function next(){
   if(S.i+1<N){S.i++;S.phase='q';S.end=Date.now()+SEC*1000}
@@ -517,19 +742,19 @@ function begin(daily){
 function drawStart(){
   const done=load('erstatillion-day')==today();
   const n=Q.reduce((s,x)=>s+Object.values(stats[x.id]||{}).reduce((a,b)=>a+b.n,0),0);
-  app.innerHTML=`<div class="start"><div class="card"><small>Slik spiller du</small><h2>Finn svarene ingen andre tenker på</h2>
+  app.innerHTML=`<div class="start">${HERO}<div class="card"><small>Slik spiller du</small><h2>Finn svarene ingen andre tenker på</h2>
   <ol><li>Du får ${N} spørsmål fra skadeboten, med ${SEC} sekunder og ett svar på hvert.</li><li>Opplagte svar gir lite. Sjeldne, men riktige svar gir opptil 100 poeng.</li><li>Ditt svar som ikke står på lista? Skriver ${APPROVE} ulike spillere det samme, blir det godkjent.</li></ol>
   <div class="row"><button class="p" id="day">${done?'Spill dagens runde igjen':'Spill dagens runde'}</button><button class="o" id="rnd">Tilfeldig runde</button></div></div>
   <div><h3>Poengnivåer</h3><div class="tiers">${Object.entries(TIER).map(([p,t])=>`<div class="tier"><span style="width:${40+p*.6}%">${t}</span><b>${p}</b></div>`).join('')}</div></div>
   <div class="cols"><div><h3>Dagens toppliste</h3>${CFG.url?boardHTML():'<p class="empty">Topplisten slås på når fellesdata er satt opp.</p>'}</div><div><h3>Dine beste runder</h3>${histHTML()}</div></div>
   <p class="note">${Q.length} spørsmål i banken. Hver runde trekker ${N} av dem.</p>
   <p class="note">${CFG.url?(n?`Poengene regnes ut fra ${n} svar fra spillere. Er det færre enn ${MIN_DATA} svar på et spørsmål, brukes anslått sjeldenhet.`:'Fellesstatistikken er slått på, men ingen har svart ennå. Til da brukes anslått sjeldenhet.'):'Poengene er foreløpig anslått sjeldenhet, ikke andre spilleres svar. Fellesstatistikk er ikke slått på.'}</p>
-  <p class="note">Spørsmålene er avgrenset etter emnebeskrivelsen for JUS213 Skadebot ved UiB: grunnvilkårene, ansvarsgrunnlag, årsakssammenheng og adekvans, relevant skade og utmåling, medvirkning, lemping, produktansvar og KI. Uoffisiell øvingsapp, ikke laget av UiB.</p></div>`;
+  <p class="note">Spørsmålene er avgrenset etter emnebeskrivelsen for JUS213 Skadebot ved UiB: grunnvilkårene, ansvarsgrunnlag, årsakssammenheng og adekvans, relevant skade og utmåling, medvirkning, lemping, produktansvar og KI. Domsspørsmålene godtar dommens navn eller henvisning (for eksempel «P-pille II» eller «Rt. 1992 s. 64»). Dommene er hentet fra forelesningsmateriale i erstatningsrett; sjekk alltid mot din egen pensumliste. Uoffisiell øvingsapp, ikke laget av UiB.</p></div>`;
   $('day').onclick=()=>begin(today());$('rnd').onclick=()=>begin('');
 }
 function drawEnd(){
   const t=total(),c=court(t),tops=S.ans.filter(a=>a&&a.ok&&a.pts==100).length,right=S.ans.filter(a=>a&&a.ok).length,typed=$('nick')?.value;
-  app.innerHTML=`<div class="card"><small>${S.daily?'Dagens runde':'Tilfeldig runde'} ferdig · ${right} av ${N} riktige</small><h2>${t} av ${N*100} poeng: du nådde ${COURTS[c][0]}</h2>
+  app.innerHTML=`<div class="card">${ENDJUDGE}<small>${S.daily?'Dagens runde':'Tilfeldig runde'} ferdig · ${right} av ${N} riktige</small><h2>${t} av ${N*100} poeng: du nådde ${COURTS[c][0]}</h2>
   ${tops?`<p class="endtop">One in a erstatillion × ${tops}</p>`:''}
   <div class="ladder">${COURTS.map((x,i)=>`<div class="step${i==c?' on':i<c?' past':''}">${x[0]}<i>${x[1]}+</i></div>`).reverse().join('')}</div>
   <div class="row"><button class="p" id="again">Ny tilfeldig runde</button><button class="o" id="home">Til start</button><button class="o" id="copy">Kopier resultat</button></div></div>
