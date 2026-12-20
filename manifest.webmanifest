@@ -1,7 +1,7 @@
 {
-  "name": "Erstatningsrett: sjeldne svar",
-  "short_name": "Erstatningsrett",
-  "description": "Øv på erstatningsrett: sju spørsmål, 30 sekunder, og flest poeng for sjeldne, riktige svar.",
+  "name": "Erstatillion",
+  "short_name": "Erstatillion",
+  "description": "Øv på skadebot (JUS213): sju spørsmål, 30 sekunder, og flest poeng for sjeldne, riktige svar.",
   "lang": "nb",
   "start_url": "./",
   "scope": "./",
