@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Erstatillion</title>
-<meta name="description" content="Øv på skadebot (JUS213): sju spørsmål, 30 sekunder, og flest poeng for sjeldne, riktige svar.">
+<meta name="description" content="Øv på skadebot (JUS213): løs praktikumsaker trinn for trinn, eller jakt på de sjeldne svarene.">
 <meta name="theme-color" content="#6e1423">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -97,6 +97,34 @@ summary{cursor:pointer;font-weight:700;min-height:32px}
 .board li b{font-size:17px}
 .board li small{grid-column:2/-1}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px}
+.card.case{background:#1f3a68;box-shadow:6px 6px 0 #11233f}
+.fact{background:var(--soft);border-left:6px solid var(--wine2);border-radius:10px;padding:14px 16px;margin:0 0 16px;font-size:16px}
+.fact b{display:block;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:4px}
+.opts{display:grid;gap:8px;margin:0 0 18px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;min-height:52px;padding:10px 14px;background:#fff;color:#17110f;border:2px solid #fff;font-weight:600;line-height:1.35}
+.opt[aria-pressed=true]{background:#fff3cf;border-color:var(--gold)}
+.opt .box{flex:none;width:24px;height:24px;border:2px solid #17110f;border-radius:6px;display:grid;place-items:center;font-weight:900}
+.opt[aria-pressed=true] .box{background:var(--gold);border-color:#17110f}
+.opt:disabled{opacity:1;cursor:default;color:#17110f}
+.opt.ok{background:#dff3e8;border-color:#1b7a4b}.opt.bad{background:#fde2df;border-color:#b3261e}
+.opt>span:not(.box){flex:1 1 auto}
+.opt i{flex:none;font-style:normal;font-weight:800;font-size:13px;margin-left:auto;padding-left:8px;max-width:6.5em;text-align:right;line-height:1.2}
+.opt.ok i{color:#1b7a4b}.opt.bad i{color:#b3261e}
+.sort{display:grid;gap:8px;margin:0 0 18px}
+.srow{background:#fff;color:#17110f;border-radius:10px;padding:10px 12px;display:grid;gap:8px;font-weight:600;line-height:1.35}
+.srow .tg{display:flex;gap:8px;flex-wrap:wrap}
+.srow button{min-height:40px;padding:0 12px;font-size:14px;border:2px solid #1f3a68;background:#fff;color:#1f3a68}
+.srow button[aria-pressed=true]{background:#1f3a68;color:#fff}
+.srow button:disabled{opacity:1;cursor:default}
+.srow.ok{box-shadow:inset 0 0 0 3px #1b7a4b}.srow.bad{box-shadow:inset 0 0 0 3px #b3261e}
+.srow .tg{align-items:center}.srow button{min-width:72px}
+.srow b.yes{color:#1b7a4b;font-size:14px}.srow b.no{color:#b3261e;font-size:14px}
+#check:disabled{opacity:.55;cursor:not-allowed}
+.cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}
+.cases button{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;min-height:54px;background:var(--soft);border-color:var(--line);font-weight:700}
+.cases button b{color:var(--wine2);white-space:nowrap}
+.grade{font-size:64px;font-weight:900;line-height:1;color:var(--gold)}
+.sum{white-space:pre-line;margin:0;background:var(--soft);padding:14px 16px;border-radius:10px}
 .namefield{display:block;margin:18px 0 6px;font-weight:800;font-size:14px;letter-spacing:.02em}
 .card input.nm{width:100%;max-width:360px;min-height:48px;font:600 17px -apple-system,system-ui,sans-serif;padding:0 14px;border-radius:10px;border:2px solid #fff;background:#fff;color:#17110f}
 .namehint{margin:6px 0 0;font-size:14px;opacity:.85}
@@ -134,8 +162,8 @@ summary{cursor:pointer;font-weight:700;min-height:32px}
 </head>
 <body>
 <header><div class="in">
-  <div><h1>Erstatillion</h1><p>Skadebot (JUS213). Sju spørsmål, 30 sekunder hver. Jo sjeldnere riktig svar, jo flere poeng.</p></div>
-  <div class="stats"><div><b id="score">0</b><span>poeng</span></div><div><b id="best">–</b><span>rekord</span></div></div>
+  <div><h1>Erstatillion</h1><p>Øv på skadebot (JUS213): løs praktikumsaker eller jakt på de sjeldne svarene.</p></div>
+  <div class="stats"><div><b id="score">0</b><span id="lbl1">poeng</span></div><div><b id="best">–</b><span id="lbl2">rekord</span></div></div>
 </div></header>
 <main><div class="in" id="app"></div></main>
 <div id="sky" aria-hidden="true"></div>
@@ -507,6 +535,117 @@ const Q=[
  ['Kloakknett (Rt. 2014 s. 656)',85,'kloakk','2014s656']]}
 ];
 
+/* --- Erstatningssaken: oppdiktede øvingssaker. Fasiten bygger på skl., bilansvarslova, produktansvarsloven og dommene i forelesningsmaterialet. --- */
+const CASES=[
+{id:'trampett',t:'Saltoen i gymtimen',f:'Ina (13) har gym på en kommunal ungdomsskole. Klassen hopper over kasse med trampett. Læreren går ut av salen for å hente utstyr og ber elevene vente. Det ligger ingen tykk landingsmatte bak kassen, og ingen står klar til å ta imot. Ina hopper likevel, roterer for mye og lander på nakken. Hun får en varig skade og vil ikke kunne jobbe fullt. Hun krever erstatning av kommunen.',
+steps:[
+{k:'multi',q:'Hvilke spørsmål må du drøfte?',o:[['Ansvarsgrunnlag for kommunen',1],['Årsakssammenheng mellom svikten og skaden',1],['Om Ina selv har medvirket (skl. § 5-1)',1],['Utmåling, blant annet tap i framtidig inntekt',1],['Om trampetten hadde en sikkerhetsmangel etter produktansvarsloven',0],['Om Ina kan straffes for å hoppe uten lov',0]],
+ why:'Saken reiser grunnvilkårene: ansvarsgrunnlag, økonomisk tap, årsakssammenheng og adekvans. At Ina hoppet før læreren kom tilbake, gjør medvirkning aktuelt. Faktum sier ingenting om feil ved trampetten, og straff er ikke et erstatningsrettslig spørsmål.'},
+{k:'one',q:'Hvilket ansvarsgrunnlag er mest aktuelt mot kommunen?',o:['Ulovfestet objektivt ansvar for farlig virksomhet','Arbeidsgiveransvaret i skl. § 2-1, for svikt hos læreren og skolen','Produktansvar etter produktansvarsloven','Barns ansvar etter skl. § 1-1'],a:1,
+ why:'Kommunen er arbeidsgiver for læreren. Etter skl. § 2-1 svarer arbeidsgiveren for skade som voldes forsettlig eller uaktsomt under arbeidet, og det tas hensyn til om de krav skadelidte med rimelighet kan stille til virksomheten eller tjenesten, er tilsidesatt. Bestemmelsen gjelder også det offentlige. Kjernen blir en aktsomhetsvurdering av opplegget i gymtimen.'},
+{k:'one',q:'Hvilken dom fra forelesningene er mest relevant?',o:['Bandidos (Rt. 2005 s. 901)','Kabeldommen (Rt. 1955 s. 852)','Trampett (Rt. 1997 s. 1081)','Vannledningsdommen (Rt. 1905 s. 715)'],a:2,
+ why:'Trampettdommen brukes i forelesningene både om aktsomhetsnormen og om det offentliges ansvar, og passer på en skade i gymundervisningen. Bandidos gjelder lemping, Kabeldommen tredjemannstap og Vannledningsdommen ulovfestet objektivt ansvar.'},
+{k:'sort',q:'Sorter momentene i aktsomhetsvurderingen',l:['Taler for uaktsomhet','Taler mot uaktsomhet'],o:[['Læreren forlot salen mens utstyret sto framme','for'],['En feil landing kan gi svært alvorlige skader','for'],['Landingsmatte og en som tar imot er enkle og billige tiltak','for'],['Elevene er unge og kan ikke ventes å vurdere risikoen selv','for'],['Hopp med trampett er en vanlig øvelse i undervisningen','mot'],['Læreren sa tydelig at ingen skulle hoppe før hun kom tilbake','mot']],
+ why:'Aktsomhetsvurderingen ser blant annet på hvor stor og sannsynlig skaden er, hvor lett den kunne vært unngått, og hvem som er utsatt for risikoen. At øvelsen er vanlig og at læreren ga en klar beskjed, trekker mot uaktsomhet. Beskjeden har også betydning når du vurderer om Ina medvirket.'}],
+sum:'1. Ansvarsgrunnlag: arbeidsgiveransvar etter skl. § 2-1 for svikt i undervisningen, med aktsomhetsnormen som kjerne.\n2. Økonomisk tap og årsakssammenheng: skaden ville ikke skjedd uten svikten (betingelseslæren).\n3. Adekvans: en feil landing er nettopp risikoen tiltakene skulle hindre.\n4. Medvirkning (skl. § 5-1): vurder Inas atferd etter hva som kan ventes av en 13-åring.\n5. Utmåling: tap i inntekt, utgifter og menerstatning (skl. § 3-2).'},
+
+{id:'vannledning',t:'Flom i kjelleren',f:'En gammel kommunal vannledning under gaten sprekker en natt. Vannet trenger inn i kjelleren til Per, og bøker, møbler og et nytt varmeanlegg blir ødelagt. Kommunen har fulgt vanlige rutiner for vedlikehold, og ingen kan peke på en konkret feil. Ledningsbrudd skjer jevnlig rundt i landet. Per krever erstatning av kommunen.',
+steps:[
+{k:'multi',q:'Hvilke spørsmål må du drøfte?',o:[['Ansvarsgrunnlag, når ingen har vært uaktsomme',1],['Økonomisk tap: skaden på Pers ting',1],['Årsakssammenheng mellom bruddet og vannskaden',1],['Om Per kan kreve menerstatning',0],['Produktansvar for vannledningen',0],['Barns ansvar etter skl. § 1-1',0]],
+ why:'Siden ingen kan bebreides, blir ansvarsgrunnlaget det sentrale. Menerstatning gjelder bare varig personskade, og verken produktansvar eller barns ansvar passer på faktum.'},
+{k:'one',q:'Hvilket ansvarsgrunnlag er mest aktuelt?',o:['Culpa','Lemping etter skl. § 5-2','Ulovfestet objektivt ansvar','Arbeidstakers ansvar etter skl. § 2-3'],a:2,
+ why:'Når ingen har opptrådt uaktsomt, må ansvaret bygge på ulovfestet objektivt ansvar. Etter rettspraksis må risikoen være stadig, typisk og ekstraordinær, og det legges vekt på hvem som står nærmest til å bære den. Lemping er ikke et ansvarsgrunnlag, og § 2-3 gjelder arbeidstakerens eget ansvar.'},
+{k:'one',q:'Hvilken dom fra forelesningene er mest relevant?',o:['Vannledningsdommen (Rt. 1905 s. 715)','Schizofreni (Rt. 2007 s. 172)','Partner (Rt. 2015 s. 475)','Nakkesleng I (Rt. 1998 s. 1565)'],a:0,
+ why:'Vannledningsdommen gjaldt skade etter brudd på en kommunal vannledning og er en klassiker om ulovfestet objektivt ansvar. Schizofreni gjelder adekvans, Partner arbeidsgiveransvaret og Nakkesleng I årsakssammenheng.'},
+{k:'sort',q:'Sorter momentene',l:['Taler for objektivt ansvar','Taler mot objektivt ansvar'],o:[['Ledningsbrudd skjer jevnlig, så risikoen er stadig og typisk','for'],['Kommunen har kontroll over nettet og kan forebygge','for'],['Kommunen kan spre tapet gjennom avgifter eller forsikring','for'],['Per hadde ingen mulighet til å beskytte seg','for'],['Risikoen er ikke større enn det alle i samfunnet må tåle','mot'],['Skaden kom av en hendelse uten sammenheng med driften av nettet','mot']],
+ why:'Momentene for samsvarer med vurderingen i rettspraksis: risikoen er stadig, typisk og ekstraordinær, og den som har kontroll og kan spre tapet, står nærmest til å bære det. Momentene mot beskriver tilfeller der objektivt ansvar normalt ikke passer, men de passer dårlig på dette faktumet.'}],
+sum:'1. Culpa fører ikke fram fordi ingen kan bebreides.\n2. Ulovfestet objektivt ansvar: drøft om risikoen er stadig, typisk og ekstraordinær, og hvem som står nærmest, med Vannledningsdommen som støtte.\n3. Økonomisk tap, årsakssammenheng og adekvans byr ikke på store problemer.\n4. Vurder kort om noe ved Pers bruk av kjelleren kan være medvirkning (skl. § 5-1).'},
+
+{id:'nakke',t:'Påkjørt bakfra',f:'Sara står i kø ved et lyskryss da en bil kjører inn i henne bakfra i cirka 30 km/t. Hun får vondt i nakken samme kveld og går til legen dagen etter. Plagene varer ved, og to år senere er hun bare halvt arbeidsfør. Trafikkforsikringen til bilen som kjørte på henne, mener at plagene ikke skyldes ulykken.',
+steps:[
+{k:'multi',q:'Hvilke spørsmål må du drøfte?',o:[['Ansvarsgrunnlag',1],['Årsakssammenheng mellom påkjørselen og plagene',1],['Utmåling av tapt inntekt og tap i framtidig erverv',1],['Om Sara medvirket ved å stå stille i kø',0],['Om sjåføren er arbeidstaker etter skl. § 2-1',0],['Om bilen hadde en sikkerhetsmangel',0]],
+ why:'Hovedspørsmålet er årsakssammenhengen, som forsikringen bestrider. Ansvarsgrunnlaget må nevnes, men er enkelt. Utmålingen må drøftes fordi hun har tapt arbeidsevne. Faktum sier ingenting om medvirkning, arbeidsforhold eller feil ved bilen.'},
+{k:'one',q:'Hvilket ansvarsgrunnlag gjelder for skade voldt av bil?',o:['Culpa: Sara må bevise at sjåføren var uaktsom','Ulovfestet objektivt ansvar etter Vannledningsdommen','Objektivt ansvar etter bilansvarslova § 4, dekket av trafikkforsikringen','Produktansvar for bilprodusenten'],a:2,
+ why:'Etter bilansvarslova § 4 skal trafikkforsikringen til motorvognen som gjør skade, erstatte skaden selv om ingen har skyld. Det vanskelige spørsmålet er derfor ikke ansvarsgrunnlaget, men årsakssammenhengen.'},
+{k:'one',q:'Hvilken dom fra forelesningene er mest relevant?',o:['Lunddommen (Rt. 2003 s. 1546)','Nakkesleng I (Rt. 1998 s. 1565)','Brannstifter (Rt. 2004 s. 165)','Damdommen (Rt. 2002 s. 1283)'],a:1,
+ why:'Nakkesleng I (Lie-dommen) gjaldt årsakssammenheng ved nakkeslengskade og stilte opp momenter for vurderingen: skadeevne, akutte symptomer, brosymptomer og et sykdomsbilde som passer med skaden. Lunddommen gjelder objektivt ansvar, Brannstifter lemping og Damdommen aktsomhetsnormen.'},
+{k:'sort',q:'Sorter momentene. Noen står ikke i faktum, men kunne gjort det.',l:['Taler for årsakssammenheng','Taler mot årsakssammenheng'],o:[['Påkjørselen hadde nok kraft til å kunne gi en nakkeskade','for'],['Hun fikk vondt i nakken samme kveld','for'],['Hun har hatt plager hele tiden fra ulykken til i dag','for'],['Plagene passer med det man vet om nakkeslengskader','for'],['Hun hadde lignende nakkeplager i årene før ulykken','mot'],['Hun var helt uten plager i et år før plagene kom tilbake','mot']],
+ why:'Momentene følger kriteriene fra Nakkesleng I. Tidligere plager kan være en alternativ forklaring, og et opphold uten plager betyr at brosymptomer mangler. Beviskravet er alminnelig sannsynlighetsovervekt.'}],
+sum:'1. Ansvarsgrunnlag: bilansvarslova § 4.\n2. Økonomisk tap: redusert arbeidsevne.\n3. Årsakssammenheng: betingelseslæren, med momentene fra Nakkesleng I og beviskravet sannsynlighetsovervekt.\n4. Adekvans: drøft kort om skadeomfanget er påregnelig.\n5. Utmåling: tap fram til oppgjøret og tap i framtidig erverv.'},
+
+{id:'vekter',t:'Slaget i kjøpesenteret',f:'Ali jobber som vekter i et vaktselskap og passer på et kjøpesenter. Han mistenker kunden Jonas for butikktyveri og stopper ham ved utgangen. Jonas protesterer, Ali blir sint og slår ham i ansiktet. Jonas brekker nesen og er sykmeldt i tre uker. Instruksen fra vaktselskapet sier at vekterne aldri skal bruke vold. Jonas krever erstatning av vaktselskapet.',
+steps:[
+{k:'multi',q:'Hvilke spørsmål må du drøfte?',o:[['Om vaktselskapet svarer for Alis handling (skl. § 2-1)',1],['Om skaden ble voldt forsettlig eller uaktsomt',1],['Om Ali gikk utenfor det som er rimelig å regne med i slikt arbeid',1],['Økonomisk tap: sykmelding og utgifter',1],['Barns ansvar etter skl. § 1-1',0],['Produktansvar for kjøpesenteret',0]],
+ why:'Ansvaret for vaktselskapet bygger på skl. § 2-1. Skaden må være voldt forsettlig eller uaktsomt under arbeidet, og etter § 2-1 nr. 1 annet ledd faller skade utenfor når arbeidstakeren går utenfor det som er rimelig å regne med etter arten av virksomheten og karakteren av arbeidet. Det er her saken står og faller.'},
+{k:'one',q:'Hvem bør Jonas rette kravet mot, og på hvilket grunnlag?',o:['Ali personlig, fordi arbeidsgiveren aldri svarer for forsettlige handlinger','Kjøpesenteret, etter produktansvarsloven','Staten, etter ulovfestet objektivt ansvar','Vaktselskapet, etter arbeidsgiveransvaret i skl. § 2-1'],a:3,
+ why:'Skl. § 2-1 omfatter også forsettlige handlinger, så lenge de skjer under utføringen av arbeidet og ikke faller utenfor det som er rimelig å regne med. Ali kan også være ansvarlig selv, men etter skl. § 2-3 svarer arbeidstakeren bare så langt det finnes rimelig.'},
+{k:'one',q:'Hvilken dom fra forelesningene er mest relevant?',o:['Vekter (Rt. 2007 s. 1665)','Vannledningsdommen (Rt. 1905 s. 715)','Nakkesleng I (Rt. 1998 s. 1565)','Kabeldommen (Rt. 1955 s. 852)'],a:0,
+ why:'Vekterdommen er en av dommene om arbeidsgiveransvaret etter skl. § 2-1 i forelesningsmaterialet. De andre gjelder objektivt ansvar, årsakssammenheng og tredjemannstap.'},
+{k:'sort',q:'Sorter momentene. Noen står ikke i faktum, men kunne gjort det.',l:['Taler for at vaktselskapet svarer','Taler mot at vaktselskapet svarer'],o:[['Slaget skjedde mens Ali utførte kontrolloppgaven han var satt til','for'],['Vekterarbeid har en kjent risiko for konfrontasjoner med publikum','for'],['Vaktselskapet kan forebygge med opplæring, utvelgelse og kontroll','for'],['Instruksen forbød klart all bruk av vold','mot'],['Ali slo av private grunner som ikke hadde noe med jobben å gjøre','mot']],
+ why:'Avgjørende er om slaget er så avvikende at det faller utenfor det som er rimelig å regne med i vekteryrket. Nærhet til arbeidsoppgavene og en kjent risiko taler for ansvar. Et klart instruksbrudd eller rent private motiver taler mot, men et instruksbrudd er ikke alene nok til å frita arbeidsgiveren.'}],
+sum:'1. Ansvarsgrunnlag: skl. § 2-1. Slaget er forsettlig og skjedde under arbeidet.\n2. Drøft om handlingen faller utenfor det som er rimelig å regne med (§ 2-1 nr. 1 annet ledd).\n3. Økonomisk tap, årsakssammenheng og adekvans er enkle her.\n4. Nevn at Ali også kan være ansvarlig selv, men bare så langt det er rimelig (skl. § 2-3).'},
+
+{id:'adekvans',t:'Den lille smellen',f:'Kari sykler gjennom et lyskryss på grønt lys da en bil i lav fart dulter borti bakhjulet hennes. Hun faller ikke og får ingen fysiske skader, men blir svært redd. I månedene etter utvikler hun en alvorlig psykisk lidelse og blir varig ufør. Sakkyndige mener ulykken var en utløsende faktor, men at hun hadde en sårbarhet fra før.',
+steps:[
+{k:'multi',q:'Hvilke spørsmål må du drøfte?',o:[['Ansvarsgrunnlag',1],['Årsakssammenheng: var ulykken en nødvendig betingelse?',1],['Adekvans: er følgen for fjern og avledet?',1],['Betydningen av sårbarheten hun hadde fra før',1],['Om bilen hadde en sikkerhetsmangel',0],['Arbeidsgiveransvar for sjåføren',0]],
+ why:'Ansvarsgrunnlaget er objektivt etter bilansvarslova og må bare nevnes. Det store spørsmålet er om en så alvorlig følge av en bagatellmessig hendelse er adekvat. Sårbarheten fra før påvirker både adekvans og utmåling.'},
+{k:'one',q:'Hva er hovedproblemet i saken?',o:['Om sjåføren var uaktsom','Om det er adekvat årsakssammenheng mellom en bagatellmessig ulykke og en så alvorlig følge','Om Kari medvirket ved å sykle på grønt lys','Om skaden er et rent formuestap'],a:1,
+ why:'Ulykken var en nødvendig betingelse, så spørsmålet er om følgen er så fjern, avledet eller upåregnelig at ansvaret bør avskjæres. Utgangspunktet er at skadevolderen må ta skadelidte som hun er, også med en sårbarhet fra før. Ved en helt bagatellmessig hendelse kan følgen likevel bli ansett som inadekvat.'},
+{k:'one',q:'Hvilken dom fra forelesningene er mest relevant?',o:['Trampett (Rt. 1997 s. 1081)','Leasing-salg (Rt. 2012 s. 1420)','Gol Bygg (Rt. 1983 s. 1052)','Schizofreni (Rt. 2007 s. 172)'],a:3,
+ why:'Schizofreni er en sentral adekvansdom om psykisk sykdom etter en skadehendelse. Bagatellmessig påkjørsel (Rt. 2000 s. 418) er også verdt å kjenne. De andre gjelder aktsomhetsnormen, arbeidsgiveransvaret og objektivt ansvar.'},
+{k:'sort',q:'Sorter momentene i adekvansvurderingen',l:['Taler for adekvans','Taler mot adekvans'],o:[['Skadevolderen må ta skadelidte som hun er, også med en sårbarhet fra før','for'],['Psykiske ettervirkninger etter trafikkulykker er ikke uvanlige','for'],['Ulykken var svært lett, uten fysisk skade','mot'],['Følgen står i stort misforhold til selve hendelsen','mot'],['Lidelsen ville trolig blitt utløst uansett av en annen hverdagslig påkjenning','mot']],
+ why:'Adekvans er en helhetsvurdering av om følgen er for fjern, avledet eller upåregnelig. Sårbarhet fra før stenger ikke for ansvar, men et stort misforhold mellom en bagatellmessig hendelse og en svært alvorlig følge kan gjøre det. Om lidelsen ville kommet uansett, har også betydning for utmålingen.'}],
+sum:'1. Ansvarsgrunnlag: bilansvarslova § 4.\n2. Årsakssammenheng: ulykken var en nødvendig betingelse, selv om sårbarheten også bidro.\n3. Adekvans: hovedpunktet. Vei «skadelidte tas som han er» mot at hendelsen var bagatellmessig.\n4. Utmåling: hvis ansvar, vurder om lidelsen ville kommet uansett, og hvilken betydning det har for tapet.'},
+
+{id:'produkt',t:'Batteriet som tok fyr',f:'Emil kjøper en elsparkesykkel i en nettbutikk. Den er produsert i Kina og importert til Norge av et norsk firma. En natt står den til lading i gangen med laderen som fulgte med. Batteriet tar fyr. Emil får brannskader på hånden, og gangen og flere møbler blir ødelagt.',
+steps:[
+{k:'multi',q:'Hvilke spørsmål må du drøfte?',o:[['Ansvar etter produktansvarsloven',1],['Om produktet hadde en sikkerhetsmangel',1],['Erstatning for personskaden',1],['Erstatning for skaden på Emils ting',1],['Arbeidsgiveransvar for nettbutikken',0],['Prisavslag fordi sykkelen hadde en kjøpsrettslig mangel',0]],
+ why:'Produktansvarsloven gir et objektivt ansvar for skade som et produkt volder fordi det ikke gir den sikkerheten man med rimelighet kan vente. Loven dekker personskade og skade på ting til privat bruk. Prisavslag hører til kjøpsretten, ikke erstatningsretten.'},
+{k:'one',q:'Hvem er ansvarlig etter produktansvarsloven?',o:['Bare nettbutikken som solgte sykkelen','Ingen, fordi Emil selv satte den til lading','Produsenten, og den som importerte produktet til EØS, her det norske firmaet','Emils innboforsikring'],a:2,
+ why:'Produktansvarsloven legger ansvaret på produsenten, og den som importerer produktet inn i EØS, likestilles med produsenten. For Emil er det viktig at han kan gå mot det norske importfirmaet i stedet for en produsent i Kina.'},
+{k:'sort',q:'Sorter momentene. Noen står ikke i faktum, men kunne gjort det.',l:['Taler for sikkerhetsmangel','Taler mot sikkerhetsmangel'],o:[['Batteriet tok fyr under vanlig lading med den medfølgende laderen','for'],['Brukere kan med rimelighet vente at et batteri ikke tar fyr ved normal bruk','for'],['Brann kan gi svært store skader på liv og eiendom','for'],['Emil brukte en uoriginal lader i strid med bruksanvisningen','mot'],['Sykkelen hadde stått ute i regnet i ukevis mot tydelige advarsler','mot']],
+ why:'Om produktet har en sikkerhetsmangel, vurderes ut fra hvilken sikkerhet brukeren eller allmennheten med rimelighet kan vente, blant annet ut fra påregnelig bruk og hvordan produktet er presentert. Bruk i strid med bruksanvisningen trekker mot mangel og kan dessuten gi medvirkning.'},
+{k:'one',q:'Bruksanvisningen sa at sykkelen ikke skulle lades uten tilsyn, men Emil lot den lade over natten. Hvilken regel er mest aktuell for dette?',o:['Lemping etter skl. § 5-2','Barns ansvar etter skl. § 1-1','Arbeidstakers ansvar etter skl. § 2-3','Skadelidtes medvirkning etter skl. § 5-1'],a:3,
+ why:'Når skadelidte selv har opptrådt uaktsomt, kan erstatningen settes ned eller falle bort etter reglene om medvirkning i skl. § 5-1. Lemping etter § 5-2 er en annen, mer generell rimelighetsregel.'}],
+sum:'1. Ansvarsgrunnlag: produktansvarsloven, objektivt ansvar for sikkerhetsmangel.\n2. Ansvarssubjekt: produsenten og importøren til EØS.\n3. Sikkerhetsmangel: hva brukere med rimelighet kan vente ved normal lading.\n4. Skade: personskade og skade på ting til privat bruk.\n5. Medvirkning (skl. § 5-1): lading uten tilsyn i strid med bruksanvisningen.'},
+
+{id:'lemping',t:'Fyrverkeriet ved skolen',f:'Mats (16) skyter opp raketter fra en skolegård på nyttårsaften. En rakett går inn gjennom et åpent vindu og setter fyr på skolen. Skaden blir på 15 millioner kroner. Mats har ingen inntekt eller formue, og ingen ansvarsforsikring dekker skaden. Skolens eier krever hele beløpet av Mats.',
+steps:[
+{k:'multi',q:'Hvilke spørsmål må du drøfte?',o:[['Barns ansvar etter skl. § 1-1',1],['Om Mats var uaktsom',1],['Lemping etter skl. § 5-2',1],['Årsakssammenheng og adekvans',1],['Produktansvar for rakettprodusenten',0],['Menerstatning',0]],
+ why:'Mats er under 18 år, så skl. § 1-1 gjelder. Han svarer for skade han volder forsettlig eller uaktsomt, så langt det finnes rimelig ut fra blant annet alder, utvikling, utvist atferd og økonomisk evne. I tillegg kan ansvaret lempes etter den generelle regelen i § 5-2. Faktum sier ingenting om feil ved raketten, og menerstatning gjelder personskade.'},
+{k:'one',q:'Hvilke regler kan føre til at Mats ikke må betale alt, selv om han var uaktsom?',o:['Skl. § 2-1','Bilansvarslova § 4','Skl. § 1-1 og skl. § 5-2','Produktansvarsloven'],a:2,
+ why:'Skl. § 1-1 har en egen rimelighetsvurdering for barn og unge under 18 år, og skl. § 5-2 gir en generell adgang til å lempe ansvar som virker urimelig tungt.'},
+{k:'one',q:'Hvilken dom fra forelesningene er mest relevant?',o:['Vannledningsdommen (Rt. 1905 s. 715)','Brannstifter (Rt. 2004 s. 165)','Nakkesleng I (Rt. 1998 s. 1565)','Vekter (Rt. 2007 s. 1665)'],a:1,
+ why:'Brannstifterdommen er en av dommene om lemping etter skl. § 5-2 i forelesningsmaterialet. De andre gjelder objektivt ansvar, årsakssammenheng og arbeidsgiveransvaret.'},
+{k:'sort',q:'Sorter momentene i lempingsvurderingen. Noen står ikke i faktum, men kunne gjort det.',l:['Taler for lemping','Taler mot lemping'],o:[['Skaden er svært stor sammenlignet med hva Mats kan betale','for'],['Mats er ung og har ingen inntekt eller formue','for'],['Skolens eier har forsikring som dekker tapet','for'],['Mats handlet uaktsomt, ikke med vilje','for'],['Mats satte fyr på skolen med vilje','mot'],['En ansvarsforsikring dekker skaden for Mats','mot']],
+ why:'Skl. § 5-2 nevner skadens størrelse, den ansvarliges økonomiske bæreevne, foreliggende forsikringer, skyldforholdet og forholdene ellers. Forsett taler sterkt mot lemping, og en ansvarsforsikring hos skadevolderen gjør at ansvaret ikke virker urimelig tungt.'}],
+sum:'1. Ansvarsgrunnlag: skl. § 1-1. Var Mats uaktsom, vurdert ut fra en 16-årings forutsetninger?\n2. Årsakssammenheng og adekvans: en rakett mot et åpent vindu kan påregnelig gi brann.\n3. Rimelighetsvurderingen i § 1-1: alder, utvikling, atferd og økonomisk evne.\n4. Lemping etter § 5-2: skadens størrelse, bæreevne, forsikringer og skyld.\n5. Konkluder med et rimelig beløp, ikke bare «ansvar» eller «ikke ansvar».'},
+
+{id:'istapp',t:'Istappen fra taket',f:'Etter flere dager med snø blir det mildvær i Bergen sentrum. Naboen sier fra til huseier Hilde om at det henger store istapper over fortauet, men hun gjør ingenting. Dagen etter faller en istapp ned og treffer Leon, som går forbi. Han får en hodeskade. Leon gikk med blikket i mobilen og overså et skilt naboen hadde satt opp: «Fare for takras».',
+steps:[
+{k:'multi',q:'Hvilke spørsmål må du drøfte?',o:[['Ansvarsgrunnlag for Hilde',1],['Årsakssammenheng og adekvans',1],['Leons medvirkning (skl. § 5-1)',1],['Utmåling av erstatning for personskaden',1],['Arbeidsgiveransvar for Hilde',0],['Produktansvar for taket',0]],
+ why:'Hilde er privatperson uten ansatte, så ansvaret må bygge på hennes egen uaktsomhet. At Leon overså skiltet, gjør medvirkning aktuelt.'},
+{k:'one',q:'Hvilket ansvarsgrunnlag er mest aktuelt?',o:['Culpa','Arbeidsgiveransvaret i skl. § 2-1','Barns ansvar etter skl. § 1-1','Produktansvar'],a:0,
+ why:'Spørsmålet er om Hilde har opptrådt uaktsomt ved å la være å fjerne istappene eller sperre av fortauet etter at hun var varslet.'},
+{k:'one',q:'Hvilken dom fra forelesningene er mest relevant?',o:['Kabeldommen (Rt. 1955 s. 852)','Damdommen/gårdsdam (Rt. 2002 s. 1283)','Bandidos (Rt. 2005 s. 901)','Leasing-salg (Rt. 2012 s. 1420)'],a:1,
+ why:'Damdommen er en av dommene om aktsomhetsnormen i forelesningsmaterialet, om hvilke sikringstiltak en eier må treffe mot en fare på eiendommen. Kabeldommen gjelder tredjemannstap, Bandidos lemping og Leasing-salg arbeidsgiveransvaret.'},
+{k:'sort',q:'Sorter momentene i aktsomhetsvurderingen. Noen står ikke i faktum, men kunne gjort det.',l:['Taler for uaktsomhet','Taler mot uaktsomhet'],o:[['Hilde var varslet om istappene','for'],['Istapper som faller, kan gi svært alvorlige skader','for'],['Fortauet er mye brukt','for'],['Det ville vært enkelt å sperre av fortauet','for'],['Istappene dannet seg på noen timer mens Hilde var bortreist','mot'],['Hilde hadde bestilt et firma som skulle fjerne isen, men det ble forsinket','mot']],
+ why:'Aktsomhetsvurderingen ser på risikoen (hvor sannsynlig og hvor alvorlig skaden er), hvor lett den kunne vært avverget, og hva Hilde visste. Varselet og de enkle tiltakene taler sterkt for uaktsomhet.'}],
+sum:'1. Ansvarsgrunnlag: culpa. Hilde var varslet og kunne enkelt sperret av.\n2. Årsakssammenheng og adekvans: en istapp som faller på en fotgjenger, er den typiske risikoen.\n3. Medvirkning (skl. § 5-1): Leon overså et varselskilt. Vei hans uaktsomhet mot Hildes.\n4. Utmåling: personskade, utgifter, eventuelt tap av inntekt og menerstatning.'},
+
+{id:'kabel',t:'Gravemaskinen og strømkabelen',f:'En gravemaskinfører i et entreprenørfirma river uaktsomt over en strømkabel som tilhører nettselskapet. Et bakeri i nærheten mister strømmen i åtte timer og må holde stengt hele dagen. Nettselskapet krever erstatning for å reparere kabelen, og bakeriet krever erstatning for tapt omsetning.',
+steps:[
+{k:'multi',q:'Hvilke spørsmål må du drøfte?',o:[['Arbeidsgiveransvar for entreprenørfirmaet (skl. § 2-1)',1],['Nettselskapets krav for skaden på kabelen',1],['Om bakeriets tap er vernet (tredjemannstap)',1],['Adekvans',1],['Barns ansvar etter skl. § 1-1',0],['Produktansvar for kabelen',0]],
+ why:'Entreprenørfirmaet svarer for førerens uaktsomhet etter skl. § 2-1. Nettselskapets krav gjelder skade på egen ting og er greit. Bakeriets krav reiser spørsmålet om tredjemannstap og vernet interesse.'},
+{k:'one',q:'Hva er det vanskeligste spørsmålet i saken?',o:['Om gravemaskinføreren var uaktsom','Om nettselskapet har medvirket','Om kabelen hadde en sikkerhetsmangel','Om bakeriet kan kreve erstatning for et rent formuestap etter skade på en annens ting'],a:3,
+ why:'Bakeriet har et tredjemannstap: tapet oppstår fordi noen andres eiendom ble skadet. Utgangspunktet er at slike tap ikke erstattes, fordi ansvaret ellers kunne bli uoversiktlig og nærmest ubegrenset. Unntak drøftes ut fra hvor nær og særegen tilknytning skadelidte har til det som ble skadet.'},
+{k:'one',q:'Hvilken dom fra forelesningene er mest relevant?',o:['Trampett (Rt. 1997 s. 1081)','Kabeldommen (Rt. 1955 s. 852)','Brannstifter (Rt. 2004 s. 165)','Nakkesleng I (Rt. 1998 s. 1565)'],a:1,
+ why:'Kabeldommen er en klassiker om tredjemannstap. KILE (Rt. 2005 s. 65) og Lillestrøm (Rt. 2006 s. 690) er nyere dommer om ren formuesskade som også er verdt å kjenne. De andre gjelder aktsomhetsnormen, lemping og årsakssammenheng.'},
+{k:'sort',q:'Sorter momentene. Noen står ikke i faktum, men kunne gjort det.',l:['Taler for at bakeriet får erstatning','Taler mot at bakeriet får erstatning'],o:[['Bakeriet var nært og særegent knyttet til akkurat denne kabelen','for'],['Skadevolderen visste at kabelen forsynte noen få bestemte kunder','for'],['Hundrevis av bedrifter og husstander mistet også strømmen','mot'],['Tapet er et rent formuestap, ikke skade på bakeriets egne ting','mot'],['Bakeriet kunne sikret seg med aggregat eller avbruddsforsikring','mot']],
+ why:'Hensynene mot erstatning er særlig faren for et ubegrenset ansvar og at tredjemann ofte kan sikre seg selv. En nær og særegen tilknytning, og at skadevolderen kjente til hvem som ville rammes, trekker i retning av erstatning.'}],
+sum:'1. Ansvarsgrunnlag: arbeidsgiveransvar (skl. § 2-1) for førerens uaktsomhet.\n2. Nettselskapet: skade på egen ting, vanlig erstatning.\n3. Bakeriet: tredjemannstap. Utgangspunktet er at slike tap ikke erstattes. Drøft unntak ut fra tilknytning og påregnelighet.\n4. Konkluder for hver skadelidt for seg.'}
+];
+
 const $=i=>document.getElementById(i),app=$('app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const norm=s=>String(s).toLowerCase().normalize('NFC').replace(/[^a-zæøå0-9§]/g,'');
@@ -692,6 +831,9 @@ function list(qi,r){
 }
 function draw(){
   clearInterval(tm);
+  if(K){$('score').textContent=K.sc.reduce((a,b)=>a+b,0);$('best').textContent=CASES.filter(c=>sbest()[c.id]!=null).length+'/'+CASES.length;
+    $('lbl1').textContent='poeng i saken';$('lbl2').textContent='saker løst';return drawCase()}
+  $('lbl1').textContent='poeng';$('lbl2').textContent='rekord';
   $('score').textContent=S&&S.phase!='start'?total():0;$('best').textContent=best()||'–';
   if(!S||S.phase=='start')return drawStart();
   if(S.phase=='end')return drawEnd();
@@ -754,7 +896,7 @@ function drawStart(){
   const done=load('erstatillion-day')==today();
   const n=Q.reduce((s,x)=>s+Object.values(stats[x.id]||{}).reduce((a,b)=>a+b.n,0),0);
   const me=nick();
-  app.innerHTML=`<div class="start">${HERO}<div class="card"><small id="hello">${me?`Hei, ${esc(me)}!`:'Slik spiller du'}</small><h2>Finn svarene ingen andre tenker på</h2>
+  app.innerHTML=`<div class="start">${HERO}${caseCardHTML()}<div class="card"><small id="hello">${me?`Hei, ${esc(me)}! Erstatillion · hurtigrunde`:'Erstatillion · hurtigrunde'}</small><h2>Finn svarene ingen andre tenker på</h2>
   <ol><li>Du får ${N} spørsmål fra skadeboten, med ${SEC} sekunder og ett svar på hvert.</li><li>Opplagte svar gir lite. Sjeldne, men riktige svar gir opptil 100 poeng.</li><li>Ditt svar som ikke står på lista? Skriver ${APPROVE} ulike spillere det samme, blir det godkjent.</li></ol>
   <label class="namefield" for="nm">Ditt navn</label><input id="nm" class="nm" maxlength="20" autocomplete="nickname" autocapitalize="words" placeholder="Skriv navnet ditt" value="${esc(me)}">
   <p class="namehint">${CFG.url?'Navnet vises på dagens toppliste når du fullfører dagens runde for første gang.':'Navnet lagres på denne enheten.'}</p>
@@ -765,7 +907,8 @@ function drawStart(){
   <p class="note">${CFG.url?(n?`Poengene regnes ut fra ${n} svar fra spillere. Er det færre enn ${MIN_DATA} svar på et spørsmål, brukes anslått sjeldenhet.`:'Fellesstatistikken er slått på, men ingen har svart ennå. Til da brukes anslått sjeldenhet.'):'Poengene er foreløpig anslått sjeldenhet, ikke andre spilleres svar. Fellesstatistikk er ikke slått på.'}</p>
   <p class="note">Spørsmålene er avgrenset etter emnebeskrivelsen for JUS213 Skadebot ved UiB: grunnvilkårene, ansvarsgrunnlag, årsakssammenheng og adekvans, relevant skade og utmåling, medvirkning, lemping, produktansvar og KI. Domsspørsmålene godtar dommens navn eller henvisning (for eksempel «P-pille II» eller «Rt. 1992 s. 64»). Dommene er hentet fra forelesningsmateriale i erstatningsrett; sjekk alltid mot din egen pensumliste. Uoffisiell øvingsapp, ikke laget av UiB.</p></div>`;
   $('day').onclick=()=>begin(today());$('rnd').onclick=()=>begin('');
-  $('nm').oninput=e=>{const v=e.target.value.trim().slice(0,20);store('erstatillion-nick',v);$('hello').textContent=v?`Hei, ${v}!`:'Slik spiller du'};
+  $('nm').oninput=e=>{const v=e.target.value.trim().slice(0,20);store('erstatillion-nick',v);$('hello').textContent=v?`Hei, ${v}! Erstatillion · hurtigrunde`:'Erstatillion · hurtigrunde'};
+  $('case').onclick=()=>beginCase(pickCase());app.querySelectorAll('.cases button').forEach(b=>b.onclick=()=>beginCase(+b.dataset.c));
 }
 function drawEnd(){
   const t=total(),c=court(t),tops=S.ans.filter(a=>a&&a.ok&&a.pts==100).length,right=S.ans.filter(a=>a&&a.ok).length,typed=$('nick')?.value;
@@ -789,6 +932,80 @@ function drawEnd(){
     catch(_){b.disabled=false;b.textContent=`Legg inn ${t} poeng`;$('nerr').textContent=_.message=='dup'?'Denne telefonen har allerede lagt inn poeng på dagens toppliste.':'Fikk ikke kontakt med topplisten. Prøv igjen.'}};
   $('copy').onclick=async e=>{const txt=`Erstatillion ${S.daily||''}\n${t}/${N*100} · ${COURTS[c][0]}\n${S.ans.map(a=>a&&a.ok?a.pts:0).join(' · ')}`;
     try{await navigator.clipboard.writeText(txt);e.target.textContent='Kopiert!'}catch(_){e.target.textContent='Kunne ikke kopiere'}};
+}
+/* --- Erstatningssaken: motor --- */
+let K=load('erstatillion-sak');if(!K||!CASES[K.c]||!['q','res','end'].includes(K.phase))K=null;
+const KIND={multi:'Velg alle som passer',one:'Velg ett svar',sort:'Sorter momentene'};
+const sbest=()=>load('erstatillion-saker')||{};
+const saveK=()=>store('erstatillion-sak',K);
+const grade=p=>p>=90?'A':p>=80?'B':p>=60?'C':p>=50?'D':p>=40?'E':'F';
+function pickCase(skip){const b=sbest(),idx=CASES.map((_,i)=>i).filter(i=>i!==skip);
+  const un=idx.find(i=>b[CASES[i].id]==null);if(un!=null)return un;
+  return idx.reduce((m,i)=>b[CASES[i].id]<b[CASES[m].id]?i:m,idx[0])}
+function beginCase(i){K={c:i,s:0,phase:'q',pick:[],sc:[]};saveK();draw();scrollTo(0,0)}
+function scoreStep(st,p){
+  if(st.k=='one')return p[0]===st.a?100:0;
+  if(st.k=='multi')return Math.round(100*st.o.filter((o,i)=>!!o[1]===p.includes(i)).length/st.o.length);
+  return Math.round(100*st.o.filter((o,i)=>p[i]===o[1]).length/st.o.length);
+}
+function judgeStep(){
+  const st=CASES[K.c].steps[K.s],sc=scoreStep(st,K.pick);
+  K.sc[K.s]=sc;K.phase='res';saveK();draw();
+  if(sc==100)celebrate(30);
+  else if(sc<50){app.querySelector('.card').classList.add('shake');bonk();try{navigator.vibrate?.(200)}catch(e){}}
+}
+function nextStep(){
+  const c=CASES[K.c];
+  if(K.s+1<c.steps.length){K.s++;K.phase='q';K.pick=[]}
+  else{K.phase='end';const b=sbest(),p=casePct();if(!(b[c.id]>=p)){b[c.id]=p;store('erstatillion-saker',b)}}
+  saveK();draw();scrollTo(0,0);
+}
+const casePct=()=>Math.round(K.sc.reduce((a,b)=>a+b,0)/CASES[K.c].steps.length);
+function drawCase(){
+  const c=CASES[K.c];
+  if(K.phase=='end')return drawCaseEnd();
+  const st=c.steps[K.s],res=K.phase=='res',sc=K.sc[K.s],p=K.pick;
+  const dots=c.steps.map((_,i)=>`<i class="${i<K.s||(i==K.s&&res)?'d':i==K.s?'n':''}"></i>`).join('');
+  let h=`<div class="dots">${dots}</div><div class="fact"><b>Sak ${K.c+1} · ${esc(c.t)}</b>${esc(c.f)}</div>
+  <div class="card${res?(sc==100?' right':sc<50?' wrong':''):''}"><small>Trinn ${K.s+1} av ${c.steps.length} · ${KIND[st.k]}</small><h2>${esc(st.q)}</h2>`;
+  if(st.k=='one')h+=`<div class="opts">${st.o.map((t,i)=>{const cls=res?(i==st.a?' ok':i==p[0]?' bad':''):'';
+    return `<button class="opt${cls}" data-i="${i}"${res?' disabled':''}><span>${esc(t)}</span>${res&&i==st.a?'<i>✓ Riktig</i>':res&&i==p[0]?'<i>✗ Ditt svar</i>':''}</button>`}).join('')}</div>`;
+  if(st.k=='multi')h+=`<div class="opts">${st.o.map((o,i)=>{const on=p.includes(i),cls=res?(!!o[1]===on?' ok':' bad'):'';
+    return `<button class="opt${cls}" data-i="${i}" aria-pressed="${on}"${res?' disabled':''}><span class="box">${on?'✓':''}</span><span>${esc(o[0])}</span>${res?`<i>${o[1]?'Skal med':'Ikke med'}</i>`:''}</button>`}).join('')}</div>`;
+  if(st.k=='sort')h+=`<p class="msg"><b>For</b> = ${esc(st.l[0].toLowerCase())}. <b>Mot</b> = ${esc(st.l[1].toLowerCase())}.</p><div class="sort">${st.o.map((o,i)=>`<div class="srow${res?(p[i]===o[1]?' ok':' bad'):''}"><span>${esc(o[0])}</span><div class="tg" role="group" aria-label="Plasser momentet">
+    ${['for','mot'].map((v,j)=>`<button data-i="${i}" data-v="${v}" aria-pressed="${p[i]===v}" aria-label="${esc(st.l[j])}"${res?' disabled':''}>${j?'Mot':'For'}</button>`).join('')}${res?`<b class="${p[i]===o[1]?'yes':'no'}">${p[i]===o[1]?'✓ Riktig':'✗ Riktig er '+(o[1]=='for'?'For':'Mot')}</b>`:''}</div></div>`).join('')}</div>`;
+  if(!res){if(st.k!='one')h+=`<button class="p" id="check"${st.k=='sort'&&p.filter(Boolean).length<st.o.length?' disabled':''}>Sjekk svaret</button>`}
+  else h+=`<div class="verdict"><span class="mark">${sc==100?'✓ Helt riktig':sc>=50?'Delvis riktig':'✗ Ikke helt'}</span><span class="pts">${sc}</span></div>
+    <p class="msg">${esc(st.why)}</p><button class="p" id="next">${K.s+1<c.steps.length?'Neste trinn':'Se fasit-skisse'}</button>`;
+  h+=`</div><div class="row"><button id="quit">Avbryt saken</button></div>`;
+  app.innerHTML=h;
+  $('quit').onclick=()=>{K=null;saveK();draw()};
+  if(res){$('next').onclick=nextStep;$('next').focus();return}
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;
+    if(st.k=='one'){K.pick=[i];judgeStep();return}
+    K.pick=K.pick.includes(i)?K.pick.filter(x=>x!==i):[...K.pick,i];saveK();const on=K.pick.includes(i);
+    b.setAttribute('aria-pressed',on);b.querySelector('.box').textContent=on?'✓':''});
+  app.querySelectorAll('.srow button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;K.pick[i]=b.dataset.v;saveK();
+    b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    $('check').disabled=K.pick.filter(Boolean).length<st.o.length});
+  if($('check'))$('check').onclick=judgeStep;
+}
+function drawCaseEnd(){
+  const c=CASES[K.c],pct=casePct(),g=grade(pct);
+  app.innerHTML=`<div class="card">${ENDJUDGE}<small>Sak ${K.c+1} · ${esc(c.t)} · ferdig</small><h2>${pct} prosent riktig</h2>
+  <div class="verdict"><span class="grade">${g}</span><span>Omtrentlig karakter. ${pct>=90?'Sensor er fornøyd.':pct>=60?'Solid, men se over trinnene du bommet på.':'Les fasit-skissen og prøv saken igjen senere.'}</span></div>
+  <div class="row"><button class="p" id="nextcase">Neste sak</button><button class="o" id="again">Prøv saken igjen</button><button class="o" id="home">Til start</button></div></div>
+  <h3>Slik kan løsningen bygges opp</h3><p class="sum">${esc(c.sum)}</p>
+  <h3>Dine trinn</h3><ul>${c.steps.map((s,i)=>`<li><span>${esc(s.q)}</span><b>${K.sc[i]??0}</b></li>`).join('')}</ul>
+  <p class="note" style="margin-top:18px">Sakene er oppdiktede øvingssaker. Fasiten bygger på skadeserstatningsloven, bilansvarslova, produktansvarsloven og dommene i forelesningsmaterialet. Sjekk alltid mot pensum. Karakteren er bare en pekepinn.</p>`;
+  $('nextcase').onclick=()=>beginCase(pickCase(K.c));$('again').onclick=()=>beginCase(K.c);$('home').onclick=()=>{K=null;saveK();draw()};
+}
+function caseCardHTML(){
+  const b=sbest(),solved=CASES.filter(c=>b[c.id]!=null).length;
+  return `<div class="card case"><small>Anbefalt for eksamensøving</small><h2>Erstatningssaken</h2>
+  <p class="msg">Løs en praktikumsak trinn for trinn: finn problemene, velg ansvarsgrunnlag, finn den relevante dommen og vei momentene. Du får forklaring etter hvert trinn og en fasit-skisse til slutt.</p>
+  <div class="row"><button class="p" id="case">${solved?'Neste sak':'Løs første sak'}</button></div><p class="namehint">${solved} av ${CASES.length} saker løst. Saker du har fått lavest score på, kommer igjen først.</p></div>
+  <div><h3>Alle saker</h3><div class="cases">${CASES.map((c,i)=>`<button data-c="${i}"><span>${i+1}. ${esc(c.t)}</span><b>${b[c.id]!=null?b[c.id]+' %':''}</b></button>`).join('')}</div></div>`;
 }
 function save(){store('erstatillion-game',S)}
 function start(d){
