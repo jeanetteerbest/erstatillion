@@ -114,7 +114,7 @@ summary{cursor:pointer;font-weight:700;min-height:32px}
 {
 /* Felles svar: fyll inn adressen og den offentlige anon-nøkkelen fra Supabase (se OPPSETT-FELLES-SVAR.md).
    Står de tomme, brukes bare de anslåtte poengene, og ingen svar sendes noe sted. */
-const CFG={url:'',key:''};
+const CFG={url:'https://kbbnllimopjpsxcgfndn.supabase.co',key:'sb_publishable_3a2VZHZRxIzt-hbVYQovJw_BT1YC4H-'};
 
 const N=7,SEC=30,MIN_DATA=15,APPROVE=3;
 const TIER={10:'Pensumklassiker',30:'Godt sett',60:'Sjelden',85:'Fotnotenivå',100:'One in a erstatillion'};
@@ -378,8 +378,8 @@ async function fetchStats(){
 }
 function send(q,key,raw){
   if(!CFG.url)return;
-  fetch(CFG.url+'/rest/v1/answers?on_conflict=q,key,device',{method:'POST',
-    headers:{...hdr(),'Content-Type':'application/json',Prefer:'resolution=ignore-duplicates,return=minimal'},
+  fetch(CFG.url+'/rest/v1/answers',{method:'POST',
+    headers:{...hdr(),'Content-Type':'application/json',Prefer:'return=minimal'},
     body:JSON.stringify({q,key,raw:raw.slice(0,80),device:dev,day:today()})}).catch(()=>{});
 }
 let board=null;
@@ -389,10 +389,10 @@ async function fetchBoard(){
     if(!r.ok)return;board=(await r.json()).map(x=>({name:String(x.name),score:+x.score||0}));if(!S||S.phase=='start'||S.phase=='end')draw()}catch(e){}
 }
 async function postScore(name,score){
-  const r=await fetch(CFG.url+'/rest/v1/scores?on_conflict=day,device',{method:'POST',
-    headers:{...hdr(),'Content-Type':'application/json',Prefer:'resolution=ignore-duplicates,return=minimal'},
+  const r=await fetch(CFG.url+'/rest/v1/scores',{method:'POST',
+    headers:{...hdr(),'Content-Type':'application/json',Prefer:'return=minimal'},
     body:JSON.stringify({day:today(),name,score,device:dev})});
-  if(!r.ok)throw new Error(r.status);
+  if(r.status==409)throw new Error('dup');if(!r.ok)throw new Error(r.status);
 }
 const boardHTML=(me)=>!board?'<p class="empty">Henter topplisten …</p>':!board.length?'<p class="empty">Ingen har levert dagens runde ennå. Bli den første!</p>'
   :'<ol class="board">'+board.map((x,i)=>`<li${me&&x.name==me.name&&x.score==me.score?' class="you"':''}><i>${i+1}</i><span>${esc(x.name)}</span><b>${x.score}</b><small>${COURTS[court(x.score)][0]}</small></li>`).join('')+'</ol>';
@@ -516,7 +516,7 @@ function begin(daily){
 }
 function drawStart(){
   const done=load('erstatillion-day')==today();
-  const n=Object.values(stats).reduce((s,q)=>s+Object.values(q).reduce((a,b)=>a+b.n,0),0);
+  const n=Q.reduce((s,x)=>s+Object.values(stats[x.id]||{}).reduce((a,b)=>a+b.n,0),0);
   app.innerHTML=`<div class="start"><div class="card"><small>Slik spiller du</small><h2>Finn svarene ingen andre tenker på</h2>
   <ol><li>Du får ${N} spørsmål fra skadeboten, med ${SEC} sekunder og ett svar på hvert.</li><li>Opplagte svar gir lite. Sjeldne, men riktige svar gir opptil 100 poeng.</li><li>Ditt svar som ikke står på lista? Skriver ${APPROVE} ulike spillere det samme, blir det godkjent.</li></ol>
   <div class="row"><button class="p" id="day">${done?'Spill dagens runde igjen':'Spill dagens runde'}</button><button class="o" id="rnd">Tilfeldig runde</button></div></div>
@@ -544,7 +544,7 @@ function drawEnd(){
   if($('nf'))$('nf').onsubmit=async e=>{e.preventDefault();const name=$('nick').value.trim().slice(0,20);if(!name)return;
     const b=e.target.querySelector('button');b.disabled=true;b.textContent='Sender …';
     try{await postScore(name,t);store('erstatillion-nick',name);S.posted={name,score:t};save();await fetchBoard();draw()}
-    catch(_){b.disabled=false;b.textContent=`Legg inn ${t} poeng`;$('nerr').textContent='Fikk ikke kontakt med topplisten. Prøv igjen.'}};
+    catch(_){b.disabled=false;b.textContent=`Legg inn ${t} poeng`;$('nerr').textContent=_.message=='dup'?'Denne telefonen har allerede lagt inn poeng på dagens toppliste.':'Fikk ikke kontakt med topplisten. Prøv igjen.'}};
   $('copy').onclick=async e=>{const txt=`Erstatillion ${S.daily||''}\n${t}/${N*100} · ${COURTS[c][0]}\n${S.ans.map(a=>a&&a.ok?a.pts:0).join(' · ')}`;
     try{await navigator.clipboard.writeText(txt);e.target.textContent='Kopiert!'}catch(_){e.target.textContent='Kunne ikke kopiere'}};
 }
