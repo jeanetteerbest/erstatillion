@@ -97,6 +97,9 @@ summary{cursor:pointer;font-weight:700;min-height:32px}
 .board li b{font-size:17px}
 .board li small{grid-column:2/-1}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px}
+.namefield{display:block;margin:18px 0 6px;font-weight:800;font-size:14px;letter-spacing:.02em}
+.card input.nm{width:100%;max-width:360px;min-height:48px;font:600 17px -apple-system,system-ui,sans-serif;padding:0 14px;border-radius:10px;border:2px solid #fff;background:#fff;color:#17110f}
+.namehint{margin:6px 0 0;font-size:14px;opacity:.85}
 .nick{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .nick input{flex:1 1 180px;min-height:48px}
 .empty{color:var(--muted);margin:0}
@@ -732,9 +735,17 @@ function answer(t){
 function next(){
   if(S.i+1<N){S.i++;S.phase='q';S.end=Date.now()+SEC*1000}
   else{S.phase='end';const t=total();if(t>best())store('erstatillion-best',t);if(S.daily)store('erstatillion-day',S.daily);
-    store('erstatillion-history',[...history(),{date:today(),score:t,daily:!!S.daily}].slice(-50));fetchBoard()}
+    store('erstatillion-history',[...history(),{date:today(),score:t,daily:!!S.daily}].slice(-50));
+    const name=nick();
+    if(CFG.url&&S.daily&&S.first&&name){
+      S.posting=name;
+      postScore(name,t).then(()=>{S.posted={name,score:t}}).catch(e=>{S.postErr=e.message})
+        .finally(async()=>{S.posting=null;save();await fetchBoard();if(S&&S.phase=='end')draw()});
+    } else fetchBoard();
+  }
   save();draw();
 }
+const nick=()=>String(load('erstatillion-nick')||'').trim().slice(0,20);
 function begin(daily){
   const seed=daily?[...daily].reduce((h,c)=>(h*31+c.charCodeAt(0))%2147483647,7):0;
   S={phase:'q',daily,first:!!daily&&load('erstatillion-day')!=daily,order:shuffle(Q.length,seed).slice(0,N),i:0,ans:[],end:Date.now()+SEC*1000,draft:''};save();draw();
@@ -742,8 +753,11 @@ function begin(daily){
 function drawStart(){
   const done=load('erstatillion-day')==today();
   const n=Q.reduce((s,x)=>s+Object.values(stats[x.id]||{}).reduce((a,b)=>a+b.n,0),0);
-  app.innerHTML=`<div class="start">${HERO}<div class="card"><small>Slik spiller du</small><h2>Finn svarene ingen andre tenker på</h2>
+  const me=nick();
+  app.innerHTML=`<div class="start">${HERO}<div class="card"><small id="hello">${me?`Hei, ${esc(me)}!`:'Slik spiller du'}</small><h2>Finn svarene ingen andre tenker på</h2>
   <ol><li>Du får ${N} spørsmål fra skadeboten, med ${SEC} sekunder og ett svar på hvert.</li><li>Opplagte svar gir lite. Sjeldne, men riktige svar gir opptil 100 poeng.</li><li>Ditt svar som ikke står på lista? Skriver ${APPROVE} ulike spillere det samme, blir det godkjent.</li></ol>
+  <label class="namefield" for="nm">Ditt navn</label><input id="nm" class="nm" maxlength="20" autocomplete="nickname" autocapitalize="words" placeholder="Skriv navnet ditt" value="${esc(me)}">
+  <p class="namehint">${CFG.url?'Navnet vises på dagens toppliste når du fullfører dagens runde for første gang.':'Navnet lagres på denne enheten.'}</p>
   <div class="row"><button class="p" id="day">${done?'Spill dagens runde igjen':'Spill dagens runde'}</button><button class="o" id="rnd">Tilfeldig runde</button></div></div>
   <div><h3>Poengnivåer</h3><div class="tiers">${Object.entries(TIER).map(([p,t])=>`<div class="tier"><span style="width:${40+p*.6}%">${t}</span><b>${p}</b></div>`).join('')}</div></div>
   <div class="cols"><div><h3>Dagens toppliste</h3>${CFG.url?boardHTML():'<p class="empty">Topplisten slås på når fellesdata er satt opp.</p>'}</div><div><h3>Dine beste runder</h3>${histHTML()}</div></div>
@@ -751,6 +765,7 @@ function drawStart(){
   <p class="note">${CFG.url?(n?`Poengene regnes ut fra ${n} svar fra spillere. Er det færre enn ${MIN_DATA} svar på et spørsmål, brukes anslått sjeldenhet.`:'Fellesstatistikken er slått på, men ingen har svart ennå. Til da brukes anslått sjeldenhet.'):'Poengene er foreløpig anslått sjeldenhet, ikke andre spilleres svar. Fellesstatistikk er ikke slått på.'}</p>
   <p class="note">Spørsmålene er avgrenset etter emnebeskrivelsen for JUS213 Skadebot ved UiB: grunnvilkårene, ansvarsgrunnlag, årsakssammenheng og adekvans, relevant skade og utmåling, medvirkning, lemping, produktansvar og KI. Domsspørsmålene godtar dommens navn eller henvisning (for eksempel «P-pille II» eller «Rt. 1992 s. 64»). Dommene er hentet fra forelesningsmateriale i erstatningsrett; sjekk alltid mot din egen pensumliste. Uoffisiell øvingsapp, ikke laget av UiB.</p></div>`;
   $('day').onclick=()=>begin(today());$('rnd').onclick=()=>begin('');
+  $('nm').oninput=e=>{const v=e.target.value.trim().slice(0,20);store('erstatillion-nick',v);$('hello').textContent=v?`Hei, ${v}!`:'Slik spiller du'};
 }
 function drawEnd(){
   const t=total(),c=court(t),tops=S.ans.filter(a=>a&&a.ok&&a.pts==100).length,right=S.ans.filter(a=>a&&a.ok).length,typed=$('nick')?.value;
@@ -760,7 +775,9 @@ function drawEnd(){
   <div class="row"><button class="p" id="again">Ny tilfeldig runde</button><button class="o" id="home">Til start</button><button class="o" id="copy">Kopier resultat</button></div></div>
   <div class="cols" style="margin-top:22px"><div><h3>Dagens toppliste</h3>${!CFG.url?'<p class="empty">Topplisten slås på når fellesdata er satt opp.</p>'
     :((!S.daily?'<p class="empty">Bare dagens runde teller på topplisten.</p>':!S.first&&!S.posted?'<p class="empty">Bare første forsøk på dagens runde teller på topplisten.</p>'
-    :!S.posted?`<form class="nick" id="nf"><input id="nick" maxlength="20" autocomplete="nickname" placeholder="Kallenavn" aria-label="Kallenavn til topplisten" value="${esc(load('erstatillion-nick')||'')}"><button class="p">Legg inn ${t} poeng</button></form><p class="empty" id="nerr"></p>`:'')
+    :S.posting&&!S.posted?`<p class="empty">Legger inn ${t} poeng som <b>${esc(S.posting)}</b> …</p>`
+    :!S.posted?`<form class="nick" id="nf"><input id="nick" maxlength="20" autocomplete="nickname" placeholder="Ditt navn" aria-label="Navn til topplisten" value="${esc(nick())}"><button class="p">Legg inn ${t} poeng</button></form><p class="empty" id="nerr">${S.postErr=='dup'?'Denne telefonen har allerede lagt inn poeng på dagens toppliste.':S.postErr?'Fikk ikke kontakt med topplisten. Prøv igjen.':''}</p>`
+    :`<p class="empty">Du står på topplisten som <b>${esc(S.posted.name)}</b>.</p>`)
     +boardHTML(S.posted))}</div><div><h3>Dine beste runder</h3>${histHTML()}</div></div>
   <div id="res"><h3>Dine svar</h3>${S.order.map((qi,i)=>{const a=S.ans[i]||{ok:false};
     return `<details><summary>${esc(Q[qi].q)}: ${a.t?esc(a.t):'(ingen)'} · <b>${a.ok?a.pts+' – '+TIER[a.pts]:'0'}</b></summary>${list(qi,a)}</details>`}).join('')}</div>`;
