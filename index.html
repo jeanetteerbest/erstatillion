@@ -90,6 +90,16 @@ summary{cursor:pointer;font-weight:700;min-height:32px}
 .erst{position:fixed;left:50%;top:40%;z-index:11;width:min(90vw,560px);background:#ffc93d;color:#17110f;font-weight:900;font-size:clamp(30px,7vw,54px);line-height:1.05;padding:22px 26px;border-radius:18px;box-shadow:8px 8px 0 #6e1423;text-align:center;pointer-events:none;transform:translate(-50%,-50%);animation:pop 3s forwards}
 .erst small{display:block;font-size:16px;font-weight:600;margin-top:8px}
 @keyframes pop{0%{transform:translate(-50%,-50%) scale(.3) rotate(-6deg);opacity:0}12%{transform:translate(-50%,-50%) scale(1.08) rotate(2deg);opacity:1}22%{transform:translate(-50%,-50%) scale(1) rotate(0)}85%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
+.board{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.board li{grid-template-columns:32px minmax(0,1fr) auto;gap:10px}
+.board li i{font-style:normal;font-weight:800;color:var(--muted)}
+.board li:nth-child(1) i{color:#e0a400}
+.board li b{font-size:17px}
+.board li small{grid-column:2/-1}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px}
+.nick{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.nick input{flex:1 1 180px;min-height:48px}
+.empty{color:var(--muted);margin:0}
 @media(prefers-reduced-motion:reduce){.bar div{transition:none!important}.shake,.erst{animation:none}}
 </style>
 </head>
@@ -248,7 +258,102 @@ const Q=[
  ['Arbeidstaker',60,'arbeidstaker','ansatt'],
  ['Flere skadevoldere solidarisk',85,'solidar','flere'],
  ['Produsent',85,'produsent'],
- ['Psykisk syke og utviklingshemmede',100,'utviklingshemm','sinnslid','psykisk']]}
+ ['Psykisk syke og utviklingshemmede',100,'utviklingshemm','sinnslid','psykisk']]},
+{id:'arbeidsgiver',q:'Nevn et vilkår eller moment ved arbeidsgiveransvaret etter skl. § 2-1',a:[
+ ['Skaden er voldt av en arbeidstaker',10,'arbeidstaker','ansatt'],
+ ['Forsett eller uaktsomhet hos arbeidstakeren',10,'uaktsom','forsett','culpa','skyld'],
+ ['Under utføring av arbeid eller verv',30,'utføring','iarbeid','tjeneste','verv'],
+ ['Anonyme feil',60,'anonym'],
+ ['Rimelig å regne med etter virksomhetens art',60,'regnemed','arten','virksomhetensart'],
+ ['Hvilke krav skadelidte med rimelighet kan stille',85,'kravskadelidte','kanstille','rimelighet'],
+ ['Kumulative feil',85,'kumulativ'],
+ ['Selvstendig oppdragstaker faller utenfor',85,'oppdragstaker','selvstendig','entreprenør'],
+ ['Arbeidstakerens eget ansvar (skl. § 2-3)',100,'2-3','egetansvar']]},
+{id:'skyldgrad',q:'Nevn en skyldform eller grad av skyld',a:[
+ ['Forsett',10,'forsett','dolus'],
+ ['Uaktsomhet (culpa)',10,'uaktsom','culpa'],
+ ['Grov uaktsomhet',30,'grov','lata'],
+ ['Simpel uaktsomhet',60,'simpel','alminnelig'],
+ ['Ansvar uten skyld (objektivt ansvar)',85,'objektiv','utenskyld'],
+ ['Culpa levissima (den letteste uaktsomhet)',100,'levissima','letteste']]},
+{id:'formal',q:'Nevn et hensyn eller formål bak erstatningsretten',a:[
+ ['Reparasjon (gjenopprette tapet)',10,'repar','gjenopp','kompens','dekke'],
+ ['Prevensjon',10,'preven','forebygg','avskrek','preventiv'],
+ ['Rettferdighet og rimelighet',30,'rettferd','rimelig'],
+ ['Spredning av tap',60,'spred','fordeling','tapsfordel'],
+ ['Oppreisning for skadelidte',85,'oppreis','tilfredsstill'],
+ ['Samfunnsøkonomisk effektivitet',85,'effektiv','samfunnsøkonom'],
+ ['Forutberegnelighet',100,'forutbereg']]},
+{id:'rettskilder',q:'Nevn en rettskilde som er viktig i erstatningsretten',a:[
+ ['Høyesterettspraksis',10,'høyesterett','rettspraksis','dom','praksis'],
+ ['Lovtekst (skadeserstatningsloven)',10,'lov','skadeserstatning','=skl'],
+ ['Forarbeider',30,'forarbeid','proposisjon','otprp','nou'],
+ ['Reelle hensyn',30,'reelle','hensyn'],
+ ['Juridisk teori',60,'teori','litteratur','juridiskteori'],
+ ['Prejudikater',60,'prejudik'],
+ ['EU/EØS-rett (direktiver)',60,'eøs','=eu','eurett','direktiv'],
+ ['Sedvanerett',85,'sedvane']]},
+{id:'fradrag',q:'Nevn en ytelse som kan komme til fradrag i erstatning for personskade',a:[
+ ['Trygdeytelser',10,'trygd','folketrygd','nav'],
+ ['Uføretrygd',30,'uføre','uføretrygd'],
+ ['Pensjon',30,'pensjon'],
+ ['Forsikringsutbetalinger',30,'forsikring'],
+ ['Sykepenger',60,'sykepenger'],
+ ['Arbeidsavklaringspenger',60,'arbeidsavklaring','=aap'],
+ ['Ytelser fra arbeidsgiver',85,'arbeidsgiver']]},
+{id:'bevis',q:'Nevn et begrep om bevis i erstatningssaker',a:[
+ ['Overveiende sannsynlighet',10,'overveiende','sannsynlighetsovervekt','sannsynlig'],
+ ['Bevisbyrde',10,'bevisbyrde'],
+ ['Skadelidte har bevisbyrden',30,'skadelidte'],
+ ['Sakkyndige',60,'sakkyndig','ekspert'],
+ ['Bevislettelser',60,'bevislett','lettelse'],
+ ['Omvendt bevisbyrde',85,'omvendt'],
+ ['Presumsjon',85,'presumsjon','formodning'],
+ ['Tvilsrisiko',85,'tvil']]},
+{id:'skadelidte',q:'Nevn et forhold på skadelidtes side som har betydning for erstatningen',a:[
+ ['Medvirkning',10,'medvirk','egenskyld'],
+ ['Samtykke',30,'samtykk'],
+ ['Aksept av risiko',30,'aksept','egenrisiko'],
+ ['Tapsbegrensningsplikt',30,'tapsbegrens','begrensetapet'],
+ ['Skadelidtes egen forsikring',60,'forsikring'],
+ ['Særlig sårbarhet',85,'sårbar','eggeskall','disposisjon'],
+ ['Identifikasjon med andre',85,'identifik']]},
+{id:'objektivtilfeller',q:'Nevn et typetilfelle der det er ilagt ulovfestet objektivt ansvar',a:[
+ ['Vannledningsbrudd',10,'vann','ledning','rør'],
+ ['Sprengning og eksplosjoner',30,'spreng','eksplos','dynamitt'],
+ ['Elektrisitet og strømanlegg',30,'strøm','elektr','høyspent','kraft'],
+ ['Kloakk',60,'kloakk'],
+ ['Gass',60,'gass'],
+ ['Anleggsarbeid og graving',60,'anleggsarbeid','graving','gravearbeid'],
+ ['Damanlegg',85,'dam','demning'],
+ ['Kjemikalier og forurensning',85,'kjemik','forurens'],
+ ['Tunneldrift',85,'tunnel']]},
+{id:'utmaling',q:'Nevn et begrep fra utmålingen av erstatning',a:[
+ ['Full erstatning',10,'full'],
+ ['Differanselæren',30,'differanse'],
+ ['Konkret utmåling',30,'konkret'],
+ ['Standardisert utmåling',60,'standardis'],
+ ['Kapitalisering',60,'kapitalis'],
+ ['Engangsbeløp',60,'engangs'],
+ ['Diskonteringsrente',85,'rente','diskont'],
+ ['Skatteulempe',85,'skatt'],
+ ['Nåverdi',85,'nåverdi']]},
+{id:'produktskade',q:'Nevn en type skade som produktansvaret kan dekke',a:[
+ ['Personskade',10,'person'],
+ ['Død',30,'død'],
+ ['Skade på ting til privat bruk',60,'ting','eiendel','privat','gjenstand'],
+ ['Psykisk skade',85,'psykisk'],
+ ['Tap av data (nytt direktiv)',100,'data']]},
+{id:'adekvans',q:'Nevn et moment ved vurderingen av om skaden er adekvat',a:[
+ ['Påregnelighet',10,'påregnelig'],
+ ['Fjern skade',30,'fjern'],
+ ['Avledet skade',30,'avledet'],
+ ['Upåregnelig skadeforløp',30,'upåregnelig','skadeforløp'],
+ ['Skadevolders skyld',60,'skyld'],
+ ['Skadens art',60,'art','type'],
+ ['Skadelidtes egen handling',85,'skadelidte','egenhandling'],
+ ['Tredjemanns handling',85,'tredjemann'],
+ ['Ny selvstendig årsak',85,'nyårsak','selvstendig','mellomkommende']]}
 ];
 
 const $=i=>document.getElementById(i),app=$('app');
@@ -277,6 +382,23 @@ function send(q,key,raw){
     headers:{...hdr(),'Content-Type':'application/json',Prefer:'resolution=ignore-duplicates,return=minimal'},
     body:JSON.stringify({q,key,raw:raw.slice(0,80),device:dev,day:today()})}).catch(()=>{});
 }
+let board=null;
+async function fetchBoard(){
+  if(!CFG.url)return;
+  try{const r=await fetch(CFG.url+'/rest/v1/scores_public?select=name,score,created_at&day=eq.'+today()+'&order=score.desc,created_at.asc&limit=20',{headers:hdr()});
+    if(!r.ok)return;board=(await r.json()).map(x=>({name:String(x.name),score:+x.score||0}));if(!S||S.phase=='start'||S.phase=='end')draw()}catch(e){}
+}
+async function postScore(name,score){
+  const r=await fetch(CFG.url+'/rest/v1/scores?on_conflict=day,device',{method:'POST',
+    headers:{...hdr(),'Content-Type':'application/json',Prefer:'resolution=ignore-duplicates,return=minimal'},
+    body:JSON.stringify({day:today(),name,score,device:dev})});
+  if(!r.ok)throw new Error(r.status);
+}
+const boardHTML=(me)=>!board?'<p class="empty">Henter topplisten …</p>':!board.length?'<p class="empty">Ingen har levert dagens runde ennå. Bli den første!</p>'
+  :'<ol class="board">'+board.map((x,i)=>`<li${me&&x.name==me.name&&x.score==me.score?' class="you"':''}><i>${i+1}</i><span>${esc(x.name)}</span><b>${x.score}</b><small>${COURTS[court(x.score)][0]}</small></li>`).join('')+'</ol>';
+const history=()=>load('erstatillion-history')||[];
+const histHTML=()=>{const h=history().slice().sort((a,b)=>b.score-a.score).slice(0,5);
+  return h.length?'<ol class="board">'+h.map((x,i)=>`<li><i>${i+1}</i><span>${esc(x.date)}${x.daily?' · dagens':''}</span><b>${x.score}</b><small>${COURTS[court(x.score)][0]}</small></li>`).join('')+'</ol>':'<p class="empty">Du har ikke fullført noen runder ennå.</p>'};
 function qstat(q){
   const s=stats[q.id]||{};let total=0;
   for(const k in s)if(q.a.some(a=>a[0]==k)||(k.startsWith('x:')&&s[k].n>=APPROVE))total+=s[k].n;
@@ -384,12 +506,13 @@ function answer(t){
 }
 function next(){
   if(S.i+1<N){S.i++;S.phase='q';S.end=Date.now()+SEC*1000}
-  else{S.phase='end';const t=total();if(t>best())store('erstatillion-best',t);if(S.daily)store('erstatillion-day',S.daily)}
+  else{S.phase='end';const t=total();if(t>best())store('erstatillion-best',t);if(S.daily)store('erstatillion-day',S.daily);
+    store('erstatillion-history',[...history(),{date:today(),score:t,daily:!!S.daily}].slice(-50));fetchBoard()}
   save();draw();
 }
 function begin(daily){
   const seed=daily?[...daily].reduce((h,c)=>(h*31+c.charCodeAt(0))%2147483647,7):0;
-  S={phase:'q',daily,order:shuffle(Q.length,seed).slice(0,N),i:0,ans:[],end:Date.now()+SEC*1000,draft:''};save();draw();
+  S={phase:'q',daily,first:!!daily&&load('erstatillion-day')!=daily,order:shuffle(Q.length,seed).slice(0,N),i:0,ans:[],end:Date.now()+SEC*1000,draft:''};save();draw();
 }
 function drawStart(){
   const done=load('erstatillion-day')==today();
@@ -398,19 +521,30 @@ function drawStart(){
   <ol><li>Du får ${N} spørsmål fra skadeboten, med ${SEC} sekunder og ett svar på hvert.</li><li>Opplagte svar gir lite. Sjeldne, men riktige svar gir opptil 100 poeng.</li><li>Ditt svar som ikke står på lista? Skriver ${APPROVE} ulike spillere det samme, blir det godkjent.</li></ol>
   <div class="row"><button class="p" id="day">${done?'Spill dagens runde igjen':'Spill dagens runde'}</button><button class="o" id="rnd">Tilfeldig runde</button></div></div>
   <div><h3>Poengnivåer</h3><div class="tiers">${Object.entries(TIER).map(([p,t])=>`<div class="tier"><span style="width:${40+p*.6}%">${t}</span><b>${p}</b></div>`).join('')}</div></div>
+  <div class="cols"><div><h3>Dagens toppliste</h3>${CFG.url?boardHTML():'<p class="empty">Topplisten slås på når fellesdata er satt opp.</p>'}</div><div><h3>Dine beste runder</h3>${histHTML()}</div></div>
+  <p class="note">${Q.length} spørsmål i banken. Hver runde trekker ${N} av dem.</p>
   <p class="note">${CFG.url?(n?`Poengene regnes ut fra ${n} svar fra spillere. Er det færre enn ${MIN_DATA} svar på et spørsmål, brukes anslått sjeldenhet.`:'Fellesstatistikken er slått på, men ingen har svart ennå. Til da brukes anslått sjeldenhet.'):'Poengene er foreløpig anslått sjeldenhet, ikke andre spilleres svar. Fellesstatistikk er ikke slått på.'}</p>
   <p class="note">Spørsmålene er avgrenset etter emnebeskrivelsen for JUS213 Skadebot ved UiB: grunnvilkårene, ansvarsgrunnlag, årsakssammenheng og adekvans, relevant skade og utmåling, medvirkning, lemping, produktansvar og KI. Uoffisiell øvingsapp, ikke laget av UiB.</p></div>`;
   $('day').onclick=()=>begin(today());$('rnd').onclick=()=>begin('');
 }
 function drawEnd(){
-  const t=total(),c=court(t),tops=S.ans.filter(a=>a&&a.ok&&a.pts==100).length,right=S.ans.filter(a=>a&&a.ok).length;
+  const t=total(),c=court(t),tops=S.ans.filter(a=>a&&a.ok&&a.pts==100).length,right=S.ans.filter(a=>a&&a.ok).length,typed=$('nick')?.value;
   app.innerHTML=`<div class="card"><small>${S.daily?'Dagens runde':'Tilfeldig runde'} ferdig · ${right} av ${N} riktige</small><h2>${t} av ${N*100} poeng: du nådde ${COURTS[c][0]}</h2>
   ${tops?`<p class="endtop">One in a erstatillion × ${tops}</p>`:''}
   <div class="ladder">${COURTS.map((x,i)=>`<div class="step${i==c?' on':i<c?' past':''}">${x[0]}<i>${x[1]}+</i></div>`).reverse().join('')}</div>
   <div class="row"><button class="p" id="again">Ny tilfeldig runde</button><button class="o" id="home">Til start</button><button class="o" id="copy">Kopier resultat</button></div></div>
+  <div class="cols" style="margin-top:22px"><div><h3>Dagens toppliste</h3>${!CFG.url?'<p class="empty">Topplisten slås på når fellesdata er satt opp.</p>'
+    :((!S.daily?'<p class="empty">Bare dagens runde teller på topplisten.</p>':!S.first&&!S.posted?'<p class="empty">Bare første forsøk på dagens runde teller på topplisten.</p>'
+    :!S.posted?`<form class="nick" id="nf"><input id="nick" maxlength="20" autocomplete="nickname" placeholder="Kallenavn" aria-label="Kallenavn til topplisten" value="${esc(load('erstatillion-nick')||'')}"><button class="p">Legg inn ${t} poeng</button></form><p class="empty" id="nerr"></p>`:'')
+    +boardHTML(S.posted))}</div><div><h3>Dine beste runder</h3>${histHTML()}</div></div>
   <div id="res"><h3>Dine svar</h3>${S.order.map((qi,i)=>{const a=S.ans[i]||{ok:false};
     return `<details><summary>${esc(Q[qi].q)}: ${a.t?esc(a.t):'(ingen)'} · <b>${a.ok?a.pts+' – '+TIER[a.pts]:'0'}</b></summary>${list(qi,a)}</details>`}).join('')}</div>`;
   $('again').onclick=()=>begin('');$('home').onclick=()=>{S=null;save();draw()};
+  if($('nick')&&typed!=null)$('nick').value=typed;
+  if($('nf'))$('nf').onsubmit=async e=>{e.preventDefault();const name=$('nick').value.trim().slice(0,20);if(!name)return;
+    const b=e.target.querySelector('button');b.disabled=true;b.textContent='Sender …';
+    try{await postScore(name,t);store('erstatillion-nick',name);S.posted={name,score:t};save();await fetchBoard();draw()}
+    catch(_){b.disabled=false;b.textContent=`Legg inn ${t} poeng`;$('nerr').textContent='Fikk ikke kontakt med topplisten. Prøv igjen.'}};
   $('copy').onclick=async e=>{const txt=`Erstatillion ${S.daily||''}\n${t}/${N*100} · ${COURTS[c][0]}\n${S.ans.map(a=>a&&a.ok?a.pts:0).join(' · ')}`;
     try{await navigator.clipboard.writeText(txt);e.target.textContent='Kopiert!'}catch(_){e.target.textContent='Kunne ikke kopiere'}};
 }
@@ -419,7 +553,7 @@ function start(d){
   if(!d?.phase)d=load('erstatillion-game');
   S=d?.phase&&Array.isArray(d.order)&&d.order.every(i=>Q[i])?d:null;
   if(S?.phase=='q'&&Date.now()>S.end){const r=S.draft?judge(S.order[S.i],S.draft):{t:'',ok:false};S.ans[S.i]=r;S.phase='res'}
-  draw();fetchStats();
+  draw();fetchStats();fetchBoard();
 }
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
